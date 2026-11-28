@@ -1,0 +1,34 @@
+.PHONY: up down logs migrate test check fmt gen-api
+
+up:
+	docker compose up -d
+
+down:
+	docker compose down
+
+logs:
+	docker compose logs -f
+
+migrate:
+	cd backend && uv run alembic upgrade head
+
+test:
+	cd backend && uv run pytest
+	cd frontend && npm run test
+
+check:
+	cd backend && uv run ruff check app
+	cd backend && uv run ruff format --check app
+	cd backend && uv run mypy --strict app
+	cd backend && uv run pytest
+	cd frontend && npm run lint
+	cd frontend && npx tsc --noEmit
+	cd frontend && npm run test
+
+fmt:
+	cd backend && uv run ruff check --fix app
+	cd backend && uv run ruff format app
+	cd frontend && npx prettier --write "src/**/*.{ts,tsx,css,html}"
+
+gen-api:
+	@echo "gen-api: placeholder for openapi schema generation"
