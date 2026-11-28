@@ -1,0 +1,250 @@
+import hashlib
+import time
+import uuid
+from pathlib import Path
+from typing import Any
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session as DbSession
+
+from app.config import settings
+from app.db import get_db
+from app.fit.decide import compute_fit_decision
+from app.fit.profile import extract_candidate_profile
+from app.fit.requirements import extract_posting_requirements
+from app.fit.schema import FitCheckResponse
+from app.fit.summary import generate_safe_summary
+from app.llm.client import get_llm
+from app.models import FitCheck, Job, JobFacts
+from app.models import Session as SessionModel
+from app.search import SearchFilters, search
+from app.session import get_session
+
+router = APIRouter(tags=["fit"])
+
+
+class FitRequest(BaseModel):
+    posting_text: str | None = None
+    job_id: int | None = None
+    resume_text: str = Field(..., min_length=1)
+
+
+@router.post("/fit", response_model=FitCheckResponse)
+def run_fit_check(
+    req: FitRequest,
+    session: SessionModel = Depends(get_session),
+    db: DbSession = Depends(get_db),
+) -> FitCheckResponse:
+    start_time = time.perf_counter()
+
+    # Validations: exactly one of posting_text or job_id
+    if (req.posting_text is None and req.job_id is None) or (
+        req.posting_text is not None and req.job_id is not None
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="Exactly one of posting_text or job_id must be provided.",
+        )
+
+    # Resume length validation: 200..20000 chars
+    resume_len = len(req.resume_text)
+    if resume_len < 200 or resume_len > 20000:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Resume length must be between 200 and 20000 characters (got {resume_len}).",
+        )
+
+    # Determine posting text and job details
+    job: Job | None = None
+    job_facts: JobFacts | None = None
+    posting_text: str = ""
+
+    if req.job_id is not None:
+        job = db.get(Job, req.job_id)
+        if job is None:
+            raise HTTPException(status_code=404, detail="Job not found.")
+        job_facts = db.get(JobFacts, req.job_id)
+        posting_text = job.description_text or ""
+    else:
+        posting_text = req.posting_text or ""
+
+    # Posting length validation: 200..30000 chars
+    posting_len = len(posting_text)
+    if posting_len < 200 or posting_len > 30000:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Posting length must be between 200 and 30000 characters (got {posting_len}).",
+        )
+
+    llm = get_llm()
+
+    # Step 1: CandidateProfile (cache=False)
+    profile, cand_evidence_valid = extract_candidate_profile(
+        llm=llm,
+        resume_text=req.resume_text,
+    )
+
+    # Step 2: PostingRequirements (cacheable for posting text)
+    requirements, highlights = extract_posting_requirements(
+        llm=llm,
+        posting_text=posting_text,
+        job=job,
+        job_facts=job_facts,
+    )
+
+    # Step 3: Decisions in CODE
+    decision = compute_fit_decision(
+        requirements=requirements,
+        profile=profile,
+    )
+
+    # Step 4: Summary (LLM, cache=False, <= 280 chars with code guardrails)
+    summary = generate_safe_summary(
+        llm=llm,
+        decision=decision,
+        profile=profile,
+    )
+
+    # Step 5: Similar jobs (top 10 hybrid_filtered hits from profile city and top skills)
+    top_req_skills = [s.name for s in decision.skills if s.importance == "required"][:3]
+    posting_title = job.title if job is not None else "Software Engineer"
+    similar_query = f"{posting_title} {' '.join(top_req_skills)}".strip()
+
+    similar_filters = SearchFilters(
+        city=profile.city,
+        include_remote=True,
+        grad_year=profile.grad_year,
+    )
+    similar_hits = search(
+        session=db,
+        query=similar_query,
+        k=10,
+        mode="hybrid_filtered",
+        filters=similar_filters,
+    )
+
+    # Evidence valid flag
+    evidence_valid = cand_evidence_valid and (len(highlights) > 0 or len(requirements) == 0)
+
+    # Hashes & Privacy: Never store raw resume or candidate-derived facts in DB
+    posting_hash = hashlib.sha256(posting_text.encode("utf-8")).hexdigest()
+    resume_hash = hashlib.sha256(req.resume_text.encode("utf-8")).hexdigest()
+
+    # Store last resume hash in session
+    session.last_resume_hash = resume_hash
+    db.add(session)
+
+    latency_ms = int((time.perf_counter() - start_time) * 1000)
+
+    # Stored posting-side data ONLY
+    posting_side_result: dict[str, Any] = {
+        "verdict": decision.verdict,
+        "verdict_reason": decision.verdict_reason,
+        "requirements": [
+            {
+                "requirement": r.requirement,
+                "type": r.type,
+                "importance": r.importance,
+                "status": r.status,
+                "posting_quote": r.posting_quote,
+            }
+            for r in decision.requirements_table
+        ],
+        "skill_counts": {
+            "required_evidenced": decision.skill_counts.required_evidenced,
+            "required_total": decision.skill_counts.required_total,
+            "preferred_evidenced": decision.skill_counts.preferred_evidenced,
+            "preferred_total": decision.skill_counts.preferred_total,
+        },
+        "summary": summary,
+        "highlights": [h.model_dump() for h in highlights],
+    }
+
+    fit_check_id = uuid.uuid4()
+    fit_check = FitCheck(
+        id=fit_check_id,
+        job_id=job.id if job is not None else None,
+        posting_hash=posting_hash,
+        resume_hash=resume_hash,
+        result=posting_side_result,
+        evidence_valid=evidence_valid,
+        model=settings.LLM_MODEL,
+        prompt_version="fit.profile.v1+fit.reqs.v1+fit.summary.v1",
+        latency_ms=latency_ms,
+    )
+    db.add(fit_check)
+    db.commit()
+
+    return FitCheckResponse(
+        id=str(fit_check.id),
+        verdict=decision.verdict,
+        requirements_table=decision.requirements_table,
+        skill_evidence={
+            "counts": decision.skill_counts.model_dump(),
+            "skills": [s.model_dump() for s in decision.skills],
+        },
+        highlights=highlights,
+        dropped_claims=profile.dropped_claims,
+        evidence_valid=evidence_valid,
+        summary=summary,
+        latency_ms=latency_ms,
+        similar=[
+            {
+                "job_id": h.job_id,
+                "title": h.title,
+                "company": h.company,
+                "city": h.city,
+                "is_remote": h.is_remote,
+                "employment_type": h.employment_type,
+                "posted_at": h.posted_at.isoformat() if h.posted_at else None,
+                "score": h.score,
+                "rank": h.rank,
+                "eligibility_stated": h.eligibility_stated,
+            }
+            for h in similar_hits
+        ],
+    )
+
+
+@router.get("/fit/{id}")
+def get_fit_check(
+    id: str,
+    db: DbSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Returns the stored posting-side result only (no candidate facts)."""
+    try:
+        fit_uuid = uuid.UUID(id)
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=404, detail="Fit check not found.") from None
+
+    fit_check = db.get(FitCheck, fit_uuid)
+    if fit_check is None:
+        raise HTTPException(status_code=404, detail="Fit check not found.")
+
+    return {
+        "id": str(fit_check.id),
+        "created_at": fit_check.created_at.isoformat(),
+        "job_id": fit_check.job_id,
+        "posting_hash": fit_check.posting_hash,
+        "resume_hash": fit_check.resume_hash,
+        "result": fit_check.result,
+        "evidence_valid": fit_check.evidence_valid,
+        "latency_ms": fit_check.latency_ms,
+    }
+
+
+@router.get("/samples")
+def get_samples() -> dict[str, str]:
+    """Returns one sample posting and one FICTIONAL sample resume from tests/fixtures."""
+    fixtures_dir = Path(__file__).resolve().parent.parent.parent / "tests" / "fixtures"
+    posting_path = fixtures_dir / "sample_posting.txt"
+    resume_path = fixtures_dir / "sample_resume.txt"
+
+    posting_text = posting_path.read_text(encoding="utf-8")
+    resume_text = resume_path.read_text(encoding="utf-8")
+
+    return {
+        "posting": posting_text,
+        "resume": resume_text,
+    }

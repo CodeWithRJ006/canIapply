@@ -1,0 +1,32 @@
+Job Title: Senior Backend Engineer
+Company: CloudScale Technologies
+Location: Bengaluru, India (Hybrid)
+Employment Type: Full-Time
+
+About CloudScale Technologies:
+CloudScale is a premier high-growth enterprise infrastructure platform. We build real-time distributed data pipelines and reliable cloud backend systems serving millions of daily active transactions across global financial platforms.
+
+Role Overview:
+We are seeking an experienced and passionate Senior Backend Engineer to join our Core Platform Engineering team in Bengaluru. In this role, you will architect, implement, and maintain scalable microservices, manage PostgreSQL database schemas, and ensure high reliability across our cloud services.
+
+Mandatory Eligibility Requirements:
+- Location: Bengaluru, India. Candidates must be located in or willing to work from our Bengaluru office.
+- Education: Bachelor of Technology or BS in Computer Science, Information Technology, or a related engineering field.
+- Graduation Year: Candidates graduating in 2024 or earlier with proven practical engineering experience.
+- Employment Type: Full-time permanent position.
+
+Technical Requirements & Core Skills:
+- Strong proficiency in Python with hands-on expertise building asynchronous APIs with FastAPI.
+- Deep relational database design, optimization, and query tuning with PostgreSQL.
+- Solid understanding of data structures, algorithms, and distributed systems architecture.
+- Demonstrated experience building and maintaining robust unit and integration testing pipelines with pytest.
+
+Preferred & Bonus Qualifications:
+- Experience with containerization and orchestration using Docker and Kubernetes.
+- Experience with cloud architecture and automated deployments on AWS or Google Cloud.
+- Familiarity with event-driven streaming systems using Apache Kafka or RabbitMQ.
+
+What We Offer:
+- Competitive compensation and equity options.
+- Comprehensive health insurance coverage for employee and family.
+- Generous annual learning and development stipend.
