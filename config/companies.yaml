@@ -1,0 +1,6 @@
+- name: Stripe
+  source: greenhouse
+  token: stripe
+- name: Spotify
+  source: lever
+  token: spotify
