@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.api.jobs import router as jobs_router
 from app.config import settings
 from app.db import get_db
 
@@ -60,5 +61,7 @@ def health(db: Session = Depends(get_db)) -> dict[str, Any]:
         "version": settings.GIT_SHA,
     }
 
+
+api_router.include_router(jobs_router)
 
 app.include_router(api_router)
