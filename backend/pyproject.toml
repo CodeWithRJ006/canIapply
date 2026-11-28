@@ -53,3 +53,8 @@ disallow_untyped_defs = true
 testpaths = ["tests"]
 pythonpath = ["."]
 asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "unit: fast unit tests with no external dependencies",
+    "integration: database and integration tests",
+    "live: tests connecting to real live external APIs (run with RUN_LIVE=1)",
+]
