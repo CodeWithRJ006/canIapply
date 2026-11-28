@@ -6,7 +6,7 @@ import uuid
 
 import pytest
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.embeddings import FakeEmbedder
@@ -145,6 +145,11 @@ def test_atomic_budget_concurrent_threads(test_db_setup: str) -> None:
     engine = create_engine(test_db_setup)
     cap = 10
     today = datetime.date(2026, 12, 2)
+
+    with ThreadSession(engine) as session:
+        session.execute(text("DELETE FROM llm_usage_daily WHERE day = :day"), {"day": today})
+        session.commit()
+
     success_count = 0
     lock = threading.Lock()
 

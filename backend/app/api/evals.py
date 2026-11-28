@@ -1,0 +1,75 @@
+from pathlib import Path
+from typing import Any
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.db import get_db
+from app.models import EvalRun
+
+router = APIRouter(prefix="/evals", tags=["evals"])
+
+
+def get_methodology_path() -> Path:
+    repo_root = Path(__file__).resolve().parent.parent.parent.parent
+    return repo_root / "evals" / "METHODOLOGY.md"
+
+
+@router.get("/runs")
+def list_eval_runs(
+    suite: str | None = None,
+    db: Session = Depends(get_db),
+) -> list[dict[str, Any]]:
+    stmt = select(EvalRun).order_by(EvalRun.created_at.desc())
+    if suite:
+        stmt = stmt.where(EvalRun.suite == suite)
+
+    runs = db.execute(stmt).scalars().all()
+    return [
+        {
+            "id": r.id,
+            "suite": r.suite,
+            "config": r.config,
+            "metrics": r.metrics,
+            "dataset_snapshot": r.dataset_snapshot,
+            "git_sha": r.git_sha,
+            "created_at": r.created_at.isoformat() if r.created_at else None,
+        }
+        for r in runs
+    ]
+
+
+@router.get("/runs/{id}")
+def get_eval_run(
+    id: int,
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    run = db.get(EvalRun, id)
+    if not run:
+        raise HTTPException(status_code=404, detail="Eval run not found")
+
+    return {
+        "id": run.id,
+        "suite": run.suite,
+        "config": run.config,
+        "metrics": run.metrics,
+        "details": run.details,
+        "dataset_snapshot": run.dataset_snapshot,
+        "git_sha": run.git_sha,
+        "created_at": run.created_at.isoformat() if run.created_at else None,
+    }
+
+
+@router.get("/methodology")
+def get_methodology() -> dict[str, Any]:
+    path = get_methodology_path()
+    content = ""
+    if path.exists():
+        content = path.read_text(encoding="utf-8")
+    else:
+        content = "# CanIApply Evaluation Methodology\n\nMethodology details pending."
+
+    return {
+        "content": content,
+    }

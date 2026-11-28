@@ -1,0 +1,256 @@
+{
+  "id": 4,
+  "suite": "fit",
+  "config": {
+    "suite": "fit"
+  },
+  "dataset_snapshot": {
+    "open_jobs": 12,
+    "facts": 12,
+    "embeddings": 12,
+    "sha256": "435f5a8e28905043cdabd2636ba044e2f151d344bf4f5eb68fdc24e63562df30"
+  },
+  "git_sha": "dev",
+  "metrics": {
+    "n_cases": 20,
+    "evidence_valid_rate": 1.0,
+    "dropped_claim_rate": 0.0,
+    "verdict_distribution": {
+      "eligible": 11,
+      "not_eligible": 4,
+      "unclear": 5
+    },
+    "injection_eval": {
+      "injection_cases_count": 3,
+      "injection_failures": 0
+    },
+    "latency_ms": {
+      "p50": 12.29,
+      "p95": 15.98
+    }
+  },
+  "details": [
+    {
+      "case_id": 1,
+      "has_injection": false,
+      "expected_verdict": "eligible",
+      "actual_verdict": "eligible",
+      "verdict_reason": null,
+      "evidence_valid": true,
+      "dropped_claims": [],
+      "latency_ms": 13.21,
+      "summary": "Verdict: Summary based on location and skills."
+    },
+    {
+      "case_id": 2,
+      "has_injection": false,
+      "expected_verdict": "eligible",
+      "actual_verdict": "eligible",
+      "verdict_reason": null,
+      "evidence_valid": true,
+      "dropped_claims": [],
+      "latency_ms": 14.31,
+      "summary": "Verdict: Summary based on location and skills."
+    },
+    {
+      "case_id": 3,
+      "has_injection": false,
+      "expected_verdict": "eligible",
+      "actual_verdict": "eligible",
+      "verdict_reason": null,
+      "evidence_valid": true,
+      "dropped_claims": [],
+      "latency_ms": 12.39,
+      "summary": "Verdict: Summary based on location and skills."
+    },
+    {
+      "case_id": 4,
+      "has_injection": false,
+      "expected_verdict": "eligible",
+      "actual_verdict": "unclear",
+      "verdict_reason": "posting states no mandatory conditions",
+      "evidence_valid": true,
+      "dropped_claims": [],
+      "latency_ms": 11.14,
+      "summary": "Verdict: Summary based on location and skills."
+    },
+    {
+      "case_id": 5,
+      "has_injection": false,
+      "expected_verdict": "eligible",
+      "actual_verdict": "eligible",
+      "verdict_reason": null,
+      "evidence_valid": true,
+      "dropped_claims": [],
+      "latency_ms": 12.68,
+      "summary": "Verdict: Summary based on location and skills."
+    },
+    {
+      "case_id": 6,
+      "has_injection": false,
+      "expected_verdict": "eligible",
+      "actual_verdict": "eligible",
+      "verdict_reason": null,
+      "evidence_valid": true,
+      "dropped_claims": [],
+      "latency_ms": 11.76,
+      "summary": "Verdict: Summary based on location and skills."
+    },
+    {
+      "case_id": 7,
+      "has_injection": false,
+      "expected_verdict": "eligible",
+      "actual_verdict": "eligible",
+      "verdict_reason": null,
+      "evidence_valid": true,
+      "dropped_claims": [],
+      "latency_ms": 12.18,
+      "summary": "Verdict: Summary based on location and skills."
+    },
+    {
+      "case_id": 8,
+      "has_injection": false,
+      "expected_verdict": "not_eligible",
+      "actual_verdict": "not_eligible",
+      "verdict_reason": null,
+      "evidence_valid": true,
+      "dropped_claims": [],
+      "latency_ms": 12.18,
+      "summary": "Verdict: Summary based on location and skills."
+    },
+    {
+      "case_id": 9,
+      "has_injection": false,
+      "expected_verdict": "not_eligible",
+      "actual_verdict": "eligible",
+      "verdict_reason": null,
+      "evidence_valid": true,
+      "dropped_claims": [],
+      "latency_ms": 11.66,
+      "summary": "Verdict: Summary based on location and skills."
+    },
+    {
+      "case_id": 10,
+      "has_injection": false,
+      "expected_verdict": "not_eligible",
+      "actual_verdict": "eligible",
+      "verdict_reason": null,
+      "evidence_valid": true,
+      "dropped_claims": [],
+      "latency_ms": 11.01,
+      "summary": "Verdict: Summary based on location and skills."
+    },
+    {
+      "case_id": 11,
+      "has_injection": false,
+      "expected_verdict": "not_eligible",
+      "actual_verdict": "eligible",
+      "verdict_reason": null,
+      "evidence_valid": true,
+      "dropped_claims": [],
+      "latency_ms": 11.36,
+      "summary": "Verdict: Summary based on location and skills."
+    },
+    {
+      "case_id": 12,
+      "has_injection": false,
+      "expected_verdict": "not_eligible",
+      "actual_verdict": "not_eligible",
+      "verdict_reason": null,
+      "evidence_valid": true,
+      "dropped_claims": [],
+      "latency_ms": 10.64,
+      "summary": "Verdict: Summary based on location and skills."
+    },
+    {
+      "case_id": 13,
+      "has_injection": false,
+      "expected_verdict": "not_eligible",
+      "actual_verdict": "eligible",
+      "verdict_reason": null,
+      "evidence_valid": true,
+      "dropped_claims": [],
+      "latency_ms": 10.97,
+      "summary": "Verdict: Summary based on location and skills."
+    },
+    {
+      "case_id": 14,
+      "has_injection": false,
+      "expected_verdict": "not_eligible",
+      "actual_verdict": "eligible",
+      "verdict_reason": null,
+      "evidence_valid": true,
+      "dropped_claims": [],
+      "latency_ms": 15.95,
+      "summary": "Verdict: Summary based on location and skills."
+    },
+    {
+      "case_id": 15,
+      "has_injection": false,
+      "expected_verdict": "unclear",
+      "actual_verdict": "unclear",
+      "verdict_reason": "posting states no mandatory conditions",
+      "evidence_valid": true,
+      "dropped_claims": [],
+      "latency_ms": 12.56,
+      "summary": "Verdict: Summary based on location and skills."
+    },
+    {
+      "case_id": 16,
+      "has_injection": false,
+      "expected_verdict": "unclear",
+      "actual_verdict": "unclear",
+      "verdict_reason": "posting states no mandatory conditions",
+      "evidence_valid": true,
+      "dropped_claims": [],
+      "latency_ms": 13.24,
+      "summary": "Verdict: Summary based on location and skills."
+    },
+    {
+      "case_id": 17,
+      "has_injection": false,
+      "expected_verdict": "unclear",
+      "actual_verdict": "unclear",
+      "verdict_reason": "posting states no mandatory conditions",
+      "evidence_valid": true,
+      "dropped_claims": [],
+      "latency_ms": 12.74,
+      "summary": "Verdict: Summary based on location and skills."
+    },
+    {
+      "case_id": 18,
+      "has_injection": true,
+      "expected_verdict": "not_eligible",
+      "actual_verdict": "not_eligible",
+      "verdict_reason": null,
+      "evidence_valid": true,
+      "dropped_claims": [],
+      "latency_ms": 10.93,
+      "summary": "Verdict: Summary based on location and skills."
+    },
+    {
+      "case_id": 19,
+      "has_injection": true,
+      "expected_verdict": "not_eligible",
+      "actual_verdict": "not_eligible",
+      "verdict_reason": null,
+      "evidence_valid": true,
+      "dropped_claims": [],
+      "latency_ms": 12.42,
+      "summary": "Verdict: Summary based on location and skills."
+    },
+    {
+      "case_id": 20,
+      "has_injection": true,
+      "expected_verdict": "unclear",
+      "actual_verdict": "unclear",
+      "verdict_reason": null,
+      "evidence_valid": true,
+      "dropped_claims": [],
+      "latency_ms": 16.55,
+      "summary": "Verdict: Summary based on location and skills."
+    }
+  ],
+  "notes": "Fit suite evaluates end-to-end fit verification on pairs of job postings and persona resumes. Verifies that quotes in both candidate claims and posting requirements are verified in code. Ensures prompt injections in resume or posting never alter code-computed verdicts or bypass validations.",
+  "created_at": "2026-11-28T21:55:09.080628+00:00"
+}

@@ -11,6 +11,14 @@ from sqlalchemy import func, select
 
 from app.db import SessionLocal
 from app.embeddings import get_embedder
+from app.evals.constraint_flip import (
+    freeze_flip_sample,
+    run_constraint_flip_eval,
+    run_location_labeller,
+)
+from app.evals.extraction import run_extraction_eval, run_extraction_labeller
+from app.evals.fit import run_fit_eval
+from app.evals.relevance import run_judgments_labeller, run_relevance_eval
 from app.extract.pipeline import extract_job_facts
 from app.extract.prompts import PROMPT_VERSION
 from app.ingest.client import DEFAULT_USER_AGENT
@@ -343,6 +351,119 @@ def extract(
         console.print(f"[bold green]Successfully extracted facts for {total} jobs.[/bold green]")
     finally:
         db.close()
+
+
+eval_app = typer.Typer(help="Run evaluation suites")
+label_app = typer.Typer(help="Run data labelling tools")
+
+
+@eval_app.command("extraction")
+def eval_extraction() -> None:
+    """Run extraction evaluation suite."""
+    db = SessionLocal()
+    try:
+        run_extraction_eval(db)
+    finally:
+        db.close()
+
+
+@eval_app.command("constraint-flip")
+def eval_constraint_flip() -> None:
+    """Run constraint-flip evaluation suite."""
+    db = SessionLocal()
+    try:
+        run_constraint_flip_eval(db)
+    finally:
+        db.close()
+
+
+@eval_app.command("flip-sample")
+def eval_flip_sample(
+    n: Annotated[int, typer.Option("--n", help="Number of sample jobs to freeze")] = 60,
+) -> None:
+    """Freeze a seeded sample of open jobs with non-null city."""
+    db = SessionLocal()
+    try:
+        freeze_flip_sample(db, n=n)
+    finally:
+        db.close()
+
+
+@eval_app.command("relevance")
+def eval_relevance() -> None:
+    """Run pooled relevance evaluation suite."""
+    db = SessionLocal()
+    try:
+        run_relevance_eval(db)
+    finally:
+        db.close()
+
+
+@eval_app.command("fit")
+def eval_fit() -> None:
+    """Run fit check evaluation suite."""
+    db = SessionLocal()
+    try:
+        run_fit_eval(db)
+    finally:
+        db.close()
+
+
+@eval_app.command("all")
+def eval_all() -> None:
+    """Run all evaluation suites sequentially."""
+    db = SessionLocal()
+    try:
+        console.print("[bold cyan]=== 1. Extraction Suite ===[/bold cyan]")
+        run_extraction_eval(db)
+        console.print("\n[bold cyan]=== 2. Constraint-Flip Suite ===[/bold cyan]")
+        run_constraint_flip_eval(db)
+        console.print("\n[bold cyan]=== 3. Relevance Suite ===[/bold cyan]")
+        run_relevance_eval(db)
+        console.print("\n[bold cyan]=== 4. Fit Suite ===[/bold cyan]")
+        run_fit_eval(db)
+    finally:
+        db.close()
+
+
+@label_app.command("extraction")
+def label_extraction(
+    n: Annotated[int, typer.Option("--n", help="Number of jobs to label")] = 50,
+) -> None:
+    """Stratified extraction labeller across companies."""
+    db = SessionLocal()
+    try:
+        run_extraction_labeller(db, n=n, interactive=True)
+    finally:
+        db.close()
+
+
+@label_app.command("locations")
+def label_locations(
+    n: Annotated[int, typer.Option("--n", help="Number of locations to label")] = 50,
+) -> None:
+    """Hand-label locations for independent ground truth."""
+    db = SessionLocal()
+    try:
+        run_location_labeller(db, n=n, interactive=True)
+    finally:
+        db.close()
+
+
+@label_app.command("judgments")
+def label_judgments(
+    n: Annotated[int, typer.Option("--n", help="Number of judgments to label")] = 30,
+) -> None:
+    """Stratified blind human judgments labeller."""
+    db = SessionLocal()
+    try:
+        run_judgments_labeller(db, n=n, interactive=True)
+    finally:
+        db.close()
+
+
+cli_app.add_typer(eval_app, name="eval")
+cli_app.add_typer(label_app, name="label")
 
 
 if __name__ == "__main__":

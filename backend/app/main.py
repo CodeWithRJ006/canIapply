@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.api.evals import router as evals_router
 from app.api.fit import router as fit_router
 from app.api.jobs import router as jobs_router
 from app.config import settings
@@ -65,5 +66,6 @@ def health(db: Session = Depends(get_db)) -> dict[str, Any]:
 
 api_router.include_router(jobs_router)
 api_router.include_router(fit_router)
+api_router.include_router(evals_router)
 
 app.include_router(api_router)

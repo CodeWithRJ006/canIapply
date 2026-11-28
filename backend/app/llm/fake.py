@@ -32,10 +32,13 @@ class FakeLLM(LLMClient):
         matchers = self.registry.get(prompt_version, [])
         for matcher, resp in matchers:
             if matcher(prompt):
+                if callable(resp):
+                    return resp(prompt)
                 if isinstance(resp, list):
                     # Sequence of responses
                     if resp:
-                        return resp.pop(0)
+                        item = resp.pop(0)
+                        return item(prompt) if callable(item) else item
                 return resp
         return None
 

@@ -58,28 +58,34 @@ def execute_structured_call(
 
     own_db = False
     if db is None and cache:
-        db = SessionLocal()
-        own_db = True
+        try:
+            db = SessionLocal()
+            own_db = True
+        except Exception:
+            db = None
 
     try:
         # Check cache if allowed
         if cache and db is not None:
-            cached_row = db.get(LLMCache, cache_key)
-            if cached_row is not None:
-                logger.info(
-                    "llm_call",
-                    provider=provider,
-                    model=model,
-                    prompt_version=prompt_version,
-                    cache_hit=True,
-                    latency_ms=0,
-                    input_tokens=0,
-                    output_tokens=0,
-                )
-                try:
-                    return schema.model_validate(cached_row.response)
-                except ValidationError:
-                    pass  # If cached response failed validation for some reason, re-run
+            try:
+                cached_row = db.get(LLMCache, cache_key)
+                if cached_row is not None:
+                    logger.info(
+                        "llm_call",
+                        provider=provider,
+                        model=model,
+                        prompt_version=prompt_version,
+                        cache_hit=True,
+                        latency_ms=0,
+                        input_tokens=0,
+                        output_tokens=0,
+                    )
+                    try:
+                        return schema.model_validate(cached_row.response)
+                    except ValidationError:
+                        pass  # If cached response failed validation for some reason, re-run
+            except Exception:
+                pass
 
         # Execute call
         start_time = time.perf_counter()
