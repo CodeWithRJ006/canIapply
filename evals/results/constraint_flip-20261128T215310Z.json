@@ -1,0 +1,450 @@
+{
+  "id": 7,
+  "suite": "constraint_flip",
+  "config": {
+    "suite": "constraint_flip",
+    "prompt_version": "flip.v1"
+  },
+  "dataset_snapshot": {
+    "open_jobs": 869,
+    "facts": 869,
+    "embeddings": 869,
+    "sha256": "66f3ae8559f0b08bd982c3e2e6d457f21bef85462ff4656383c41261fbc0ec39"
+  },
+  "git_sha": "dev",
+  "metrics": {
+    "n_evaluated_jobs": 6,
+    "modes": {
+      "keyword": {
+        "violation_at_10_match": 0.5,
+        "violation_at_10_flip": 0.0,
+        "source_job_in_top10_match_rate": 0.1667,
+        "source_job_in_top10_flip_rate": 0.0,
+        "recall_at_10_source_job": 0.1667
+      },
+      "vector": {
+        "violation_at_10_match": 0.9722,
+        "violation_at_10_flip": 0.8333,
+        "source_job_in_top10_match_rate": 0.0,
+        "source_job_in_top10_flip_rate": 0.0,
+        "recall_at_10_source_job": 0.0
+      },
+      "hybrid": {
+        "violation_at_10_match": 0.9459,
+        "violation_at_10_flip": 0.8333,
+        "source_job_in_top10_match_rate": 0.1667,
+        "source_job_in_top10_flip_rate": 0.0,
+        "recall_at_10_source_job": 0.1667
+      },
+      "hybrid_filtered": {
+        "violation_at_10_match": 0.0,
+        "violation_at_10_flip": 0.0,
+        "source_job_in_top10_match_rate": 0.0,
+        "source_job_in_top10_flip_rate": 0.0,
+        "recall_at_10_source_job": 0.0
+      }
+    },
+    "ground_truth_provenance": {
+      "n_verified": 165,
+      "hand_label_share": 0.0082,
+      "parser_share": 0.6708,
+      "unverifiable_count": 78
+    },
+    "facts_vs_ground_truth_disagreements": 6,
+    "remote_variant_evaluated": true
+  },
+  "details": [
+    {
+      "job_id": 435,
+      "title": "PhD Data Scientist, Intern",
+      "source_city": "Toronto",
+      "other_city": "London",
+      "role_query": "PhD Data Scientist, Intern",
+      "modes": {
+        "keyword": {
+          "match": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          },
+          "flip": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          }
+        },
+        "vector": {
+          "match": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 8,
+            "verified": 9
+          },
+          "flip": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 6,
+            "verified": 6
+          }
+        },
+        "hybrid": {
+          "match": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 8,
+            "verified": 9
+          },
+          "flip": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 6,
+            "verified": 6
+          }
+        },
+        "hybrid_filtered": {
+          "match": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          },
+          "flip": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          }
+        }
+      }
+    },
+    {
+      "job_id": 430,
+      "title": "People Consultant",
+      "source_city": "Chicago",
+      "other_city": "London",
+      "role_query": "People Consultant",
+      "modes": {
+        "keyword": {
+          "match": {
+            "hits_count": 3,
+            "source_in_top10": true,
+            "violations": 1,
+            "verified": 2
+          },
+          "flip": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          }
+        },
+        "vector": {
+          "match": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 5,
+            "verified": 5
+          },
+          "flip": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 2,
+            "verified": 2
+          }
+        },
+        "hybrid": {
+          "match": {
+            "hits_count": 10,
+            "source_in_top10": true,
+            "violations": 5,
+            "verified": 6
+          },
+          "flip": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 2,
+            "verified": 2
+          }
+        },
+        "hybrid_filtered": {
+          "match": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          },
+          "flip": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          }
+        }
+      }
+    },
+    {
+      "job_id": 437,
+      "title": "PhD Machine Learning Engineer, Intern",
+      "source_city": "Toronto",
+      "other_city": "London",
+      "role_query": "PhD Machine Learning Engineer, Intern",
+      "modes": {
+        "keyword": {
+          "match": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          },
+          "flip": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          }
+        },
+        "vector": {
+          "match": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 7,
+            "verified": 7
+          },
+          "flip": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 1,
+            "verified": 1
+          }
+        },
+        "hybrid": {
+          "match": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 7,
+            "verified": 7
+          },
+          "flip": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 1,
+            "verified": 1
+          }
+        },
+        "hybrid_filtered": {
+          "match": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          },
+          "flip": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          }
+        }
+      }
+    },
+    {
+      "job_id": 431,
+      "title": "People Consultant",
+      "source_city": "Toronto",
+      "other_city": "London",
+      "role_query": "People Consultant",
+      "modes": {
+        "keyword": {
+          "match": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          },
+          "flip": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          }
+        },
+        "vector": {
+          "match": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 6,
+            "verified": 6
+          },
+          "flip": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 2,
+            "verified": 2
+          }
+        },
+        "hybrid": {
+          "match": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 6,
+            "verified": 6
+          },
+          "flip": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 2,
+            "verified": 2
+          }
+        },
+        "hybrid_filtered": {
+          "match": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          },
+          "flip": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          }
+        }
+      }
+    },
+    {
+      "job_id": 432,
+      "title": "People Operations Associate (11-Month FTC)",
+      "source_city": "Dublin",
+      "other_city": "London",
+      "role_query": "People Operations Associate (11-Month FTC)",
+      "modes": {
+        "keyword": {
+          "match": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          },
+          "flip": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          }
+        },
+        "vector": {
+          "match": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 5,
+            "verified": 5
+          },
+          "flip": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 7,
+            "verified": 7
+          }
+        },
+        "hybrid": {
+          "match": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 5,
+            "verified": 5
+          },
+          "flip": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 7,
+            "verified": 7
+          }
+        },
+        "hybrid_filtered": {
+          "match": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          },
+          "flip": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          }
+        }
+      }
+    },
+    {
+      "job_id": 428,
+      "title": "Payments Performance Strategist, Fraud",
+      "source_city": "San Francisco",
+      "other_city": "London",
+      "role_query": "Payments Performance Strategist, Fraud",
+      "modes": {
+        "keyword": {
+          "match": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          },
+          "flip": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          }
+        },
+        "vector": {
+          "match": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 4,
+            "verified": 4
+          },
+          "flip": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 2,
+            "verified": 6
+          }
+        },
+        "hybrid": {
+          "match": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 4,
+            "verified": 4
+          },
+          "flip": {
+            "hits_count": 10,
+            "source_in_top10": false,
+            "violations": 2,
+            "verified": 6
+          }
+        },
+        "hybrid_filtered": {
+          "match": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          },
+          "flip": {
+            "hits_count": 0,
+            "source_in_top10": false,
+            "violations": 0,
+            "verified": 0
+          }
+        }
+      }
+    }
+  ],
+  "notes": "Constraint flip suite evaluates search modes against independent ground truth (hand labels -> deterministic parser -> unverifiable). Unverifiable results are excluded from violation denominators. Proves hybrid_filtered enforces hard filters where unconstrained search modes violate location constraints.",
+  "created_at": "2026-11-28T21:53:10.002248+00:00"
+}

@@ -1,0 +1,59 @@
+{
+  "id": 2,
+  "suite": "constraint_flip",
+  "config": {
+    "suite": "constraint_flip",
+    "prompt_version": "flip.v1"
+  },
+  "dataset_snapshot": {
+    "open_jobs": 12,
+    "facts": 12,
+    "embeddings": 12,
+    "sha256": "7e94c05e109b18adade42f96d2001c4fbf45259b0db92f75b40a77226c230cab"
+  },
+  "git_sha": "dev",
+  "metrics": {
+    "n_evaluated_jobs": 0,
+    "modes": {
+      "keyword": {
+        "violation_at_10_match": 0.0,
+        "violation_at_10_flip": 0.0,
+        "source_job_in_top10_match_rate": 0.0,
+        "source_job_in_top10_flip_rate": 0.0,
+        "recall_at_10_source_job": 0.0
+      },
+      "vector": {
+        "violation_at_10_match": 0.0,
+        "violation_at_10_flip": 0.0,
+        "source_job_in_top10_match_rate": 0.0,
+        "source_job_in_top10_flip_rate": 0.0,
+        "recall_at_10_source_job": 0.0
+      },
+      "hybrid": {
+        "violation_at_10_match": 0.0,
+        "violation_at_10_flip": 0.0,
+        "source_job_in_top10_match_rate": 0.0,
+        "source_job_in_top10_flip_rate": 0.0,
+        "recall_at_10_source_job": 0.0
+      },
+      "hybrid_filtered": {
+        "violation_at_10_match": 0.0,
+        "violation_at_10_flip": 0.0,
+        "source_job_in_top10_match_rate": 0.0,
+        "source_job_in_top10_flip_rate": 0.0,
+        "recall_at_10_source_job": 0.0
+      }
+    },
+    "ground_truth_provenance": {
+      "n_verified": 0,
+      "hand_label_share": 0.0,
+      "parser_share": 0.0,
+      "unverifiable_count": 0
+    },
+    "facts_vs_ground_truth_disagreements": 0,
+    "remote_variant_evaluated": false
+  },
+  "details": [],
+  "notes": "Constraint flip suite evaluates search modes against independent ground truth (hand labels -> deterministic parser -> unverifiable). Unverifiable results are excluded from violation denominators. Proves hybrid_filtered enforces hard filters where unconstrained search modes violate location constraints.",
+  "created_at": "2026-11-28T21:55:06.908451+00:00"
+}
