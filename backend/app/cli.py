@@ -11,9 +11,12 @@ from sqlalchemy import func, select
 
 from app.db import SessionLocal
 from app.embeddings import get_embedder
+from app.extract.pipeline import extract_job_facts
+from app.extract.prompts import PROMPT_VERSION
 from app.ingest.client import DEFAULT_USER_AGENT
 from app.ingest.engine import IngestionEngine, load_companies
-from app.models import Job, JobEmbedding, JobStatus
+from app.llm.client import get_llm
+from app.models import EmploymentType, Job, JobEmbedding, JobFacts, JobStatus
 
 cli_app = typer.Typer(help="CanIApply CLI commands")
 console = Console()
@@ -238,6 +241,106 @@ def embed() -> None:
                 progress.advance(task, advance=len(batch_jobs))
 
         console.print(f"[bold green]Successfully embedded {total} jobs.[/bold green]")
+    finally:
+        db.close()
+
+
+@cli_app.command(name="extract")
+def extract(
+    limit: Annotated[
+        int | None, typer.Option("--limit", help="Maximum number of jobs to extract")
+    ] = None,
+    force: Annotated[bool, typer.Option("--force", help="Force re-extraction of all jobs")] = False,
+) -> None:
+    """Extracts structured job facts for open jobs with missing or stale facts."""
+    llm = get_llm()
+    db = SessionLocal()
+    try:
+        # Find open jobs with no facts or stale content_hash (or all if force)
+        stmt = (
+            select(Job)
+            .outerjoin(JobFacts, Job.id == JobFacts.job_id)
+            .where(Job.status == JobStatus.open)
+        )
+        if not force:
+            stmt = stmt.where(
+                (JobFacts.job_id.is_(None)) | (JobFacts.content_hash != Job.content_hash)
+            )
+        stmt = stmt.order_by(Job.id)
+        if limit is not None:
+            stmt = stmt.limit(limit)
+
+        jobs_to_extract = list(db.execute(stmt).scalars().all())
+        if not jobs_to_extract:
+            console.print("[green]All open jobs already have up-to-date facts extracted.[/green]")
+            return
+
+        total = len(jobs_to_extract)
+        console.print(f"[cyan]Extracting facts for {total} jobs...[/cyan]")
+
+        with Progress(
+            SpinnerColumn(),
+            TextColumn("[progress.description]{task.description}"),
+            BarColumn(),
+            TaskProgressColumn(),
+            console=console,
+        ) as progress:
+            task = progress.add_task("[green]Extracting facts...", total=total)
+
+            for job in jobs_to_extract:
+                facts_out, failures = extract_job_facts(
+                    llm=llm,
+                    title=job.title,
+                    location_raw=job.location_raw,
+                    description_text=job.description_text,
+                )
+
+                now = datetime.datetime.now(datetime.UTC)
+                emp_type_str = facts_out.employment_type or "unknown"
+                emp_type_enum = EmploymentType(emp_type_str)
+
+                existing_facts = db.get(JobFacts, job.id)
+                if existing_facts is None:
+                    new_facts = JobFacts(
+                        job_id=job.id,
+                        city=facts_out.city,
+                        country=facts_out.country,
+                        is_remote=facts_out.is_remote,
+                        employment_type=emp_type_enum,
+                        grad_year_min=facts_out.grad_year_min,
+                        grad_year_max=facts_out.grad_year_max,
+                        degree_requirements=facts_out.degree_requirements,
+                        stipend_text=facts_out.stipend_text,
+                        evidence=facts_out.evidence,
+                        confidence=facts_out.confidence,
+                        evidence_failures=failures if failures else None,
+                        model=getattr(llm, "model", "default"),
+                        prompt_version=PROMPT_VERSION,
+                        content_hash=job.content_hash,
+                        extracted_at=now,
+                    )
+                    db.add(new_facts)
+                else:
+                    existing_facts.city = facts_out.city
+                    existing_facts.country = facts_out.country
+                    existing_facts.is_remote = facts_out.is_remote
+                    existing_facts.employment_type = emp_type_enum
+                    existing_facts.grad_year_min = facts_out.grad_year_min
+                    existing_facts.grad_year_max = facts_out.grad_year_max
+                    existing_facts.degree_requirements = facts_out.degree_requirements
+                    existing_facts.stipend_text = facts_out.stipend_text
+                    existing_facts.evidence = facts_out.evidence
+                    existing_facts.confidence = facts_out.confidence
+                    existing_facts.evidence_failures = failures if failures else None
+                    existing_facts.model = getattr(llm, "model", "default")
+                    existing_facts.prompt_version = PROMPT_VERSION
+                    existing_facts.content_hash = job.content_hash
+                    existing_facts.extracted_at = now
+
+                db.commit()
+                progress.advance(task, advance=1)
+
+        console.print(f"[bold green]Successfully extracted facts for {total} jobs.[/bold green]")
     finally:
         db.close()
 
