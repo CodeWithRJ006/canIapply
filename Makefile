@@ -1,4 +1,4 @@
-.PHONY: up down logs migrate test check fmt gen-api
+.PHONY: up down logs migrate test check fmt gen-api ingest
 
 up:
 	docker compose up -d
@@ -11,6 +11,9 @@ logs:
 
 migrate:
 	cd backend && uv run alembic upgrade head
+
+ingest:
+	cd backend && uv run python -m app.cli ingest
 
 test:
 	cd backend && uv run pytest
