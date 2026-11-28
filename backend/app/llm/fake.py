@@ -135,12 +135,18 @@ class FakeLLM(LLMClient):
                 dummy_data[name] = field.default
             elif field.default_factory is not None:
                 dummy_data[name] = field.default_factory()  # type: ignore[call-arg]
+            elif field.is_required() is False:
+                dummy_data[name] = None
             elif field.annotation is int:
                 dummy_data[name] = 0
             elif field.annotation is float:
                 dummy_data[name] = 0.0
             elif field.annotation is bool:
                 dummy_data[name] = False
+            elif field.annotation is list or getattr(field.annotation, "__origin__", None) is list:
+                dummy_data[name] = []
+            elif field.annotation is dict or getattr(field.annotation, "__origin__", None) is dict:
+                dummy_data[name] = {}
             else:
                 dummy_data[name] = "dummy"
         return schema.model_validate(dummy_data)
