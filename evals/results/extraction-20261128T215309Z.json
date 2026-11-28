@@ -1,0 +1,116 @@
+{
+  "id": 6,
+  "suite": "extraction",
+  "config": {
+    "suite": "extraction"
+  },
+  "dataset_snapshot": {
+    "open_jobs": 869,
+    "facts": 869,
+    "embeddings": 869,
+    "sha256": "66f3ae8559f0b08bd982c3e2e6d457f21bef85462ff4656383c41261fbc0ec39"
+  },
+  "git_sha": "dev",
+  "metrics": {
+    "n_labeled": 3,
+    "overall_accuracy": 0.4,
+    "accuracy_city": 0.0,
+    "accuracy_is_remote": 0.0,
+    "accuracy_employment_type": 0.0,
+    "accuracy_grad_year_min": 1.0,
+    "accuracy_grad_year_max": 1.0,
+    "coverage": {
+      "city_coverage": 0.0,
+      "is_remote_coverage": 0.1289,
+      "grad_year_coverage": 0.0,
+      "employment_type_coverage": 0.0
+    },
+    "employment_type_confusion_matrix": {
+      "internship": {
+        "internship": 0,
+        "full_time": 0,
+        "contract": 0,
+        "unknown": 0
+      },
+      "full_time": {
+        "internship": 0,
+        "full_time": 0,
+        "contract": 0,
+        "unknown": 3
+      },
+      "contract": {
+        "internship": 0,
+        "full_time": 0,
+        "contract": 0,
+        "unknown": 0
+      },
+      "unknown": {
+        "internship": 0,
+        "full_time": 0,
+        "contract": 0,
+        "unknown": 0
+      }
+    }
+  },
+  "details": [
+    {
+      "source": "greenhouse",
+      "source_job_id": "8172510",
+      "title": "Abuse Investigator",
+      "true": {
+        "city": "San Francisco",
+        "is_remote": false,
+        "employment_type": "full_time",
+        "grad_year_min": null,
+        "grad_year_max": null
+      },
+      "pred": {
+        "city": null,
+        "is_remote": null,
+        "employment_type": "unknown",
+        "grad_year_min": null,
+        "grad_year_max": null
+      }
+    },
+    {
+      "source": "lever",
+      "source_job_id": "2a55d6c9-c564-443a-be3e-a3851db5a93b",
+      "title": "Account Executive - Commercial, Spotify Technology",
+      "true": {
+        "city": "New York",
+        "is_remote": false,
+        "employment_type": "full_time",
+        "grad_year_min": null,
+        "grad_year_max": null
+      },
+      "pred": {
+        "city": null,
+        "is_remote": null,
+        "employment_type": "unknown",
+        "grad_year_min": null,
+        "grad_year_max": null
+      }
+    },
+    {
+      "source": "lever",
+      "source_job_id": "2d67c471-9015-41c0-a041-b982ec4a14fd",
+      "title": "Account Executive - Commercial, Spotify Technology",
+      "true": {
+        "city": "London",
+        "is_remote": false,
+        "employment_type": "full_time",
+        "grad_year_min": null,
+        "grad_year_max": null
+      },
+      "pred": {
+        "city": null,
+        "is_remote": null,
+        "employment_type": "unknown",
+        "grad_year_min": null,
+        "grad_year_max": null
+      }
+    }
+  ],
+  "notes": "Extraction suite compares LLM-extracted job_facts against committed hand labels. Coverage measures non-null attribute rates across all open jobs.",
+  "created_at": "2026-11-28T21:53:09.147968+00:00"
+}

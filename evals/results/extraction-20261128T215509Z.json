@@ -1,0 +1,58 @@
+{
+  "id": 5,
+  "suite": "extraction",
+  "config": {
+    "suite": "extraction"
+  },
+  "dataset_snapshot": {
+    "open_jobs": 12,
+    "facts": 12,
+    "embeddings": 12,
+    "sha256": "e8e7c7ba42633bd511af17e3c78f688dad01a77aa9a81d20b37ed1db79c14cee"
+  },
+  "git_sha": "dev",
+  "metrics": {
+    "n_labeled": 3,
+    "overall_accuracy": 0.0,
+    "accuracy_city": 0.0,
+    "accuracy_is_remote": 0.0,
+    "accuracy_employment_type": 0.0,
+    "accuracy_grad_year_min": 0.0,
+    "accuracy_grad_year_max": 0.0,
+    "coverage": {
+      "city_coverage": 1.0,
+      "is_remote_coverage": 1.0,
+      "grad_year_coverage": 1.0,
+      "employment_type_coverage": 1.0
+    },
+    "employment_type_confusion_matrix": {
+      "internship": {
+        "internship": 0,
+        "full_time": 0,
+        "contract": 0,
+        "unknown": 0
+      },
+      "full_time": {
+        "internship": 0,
+        "full_time": 0,
+        "contract": 0,
+        "unknown": 0
+      },
+      "contract": {
+        "internship": 0,
+        "full_time": 0,
+        "contract": 0,
+        "unknown": 0
+      },
+      "unknown": {
+        "internship": 0,
+        "full_time": 0,
+        "contract": 0,
+        "unknown": 0
+      }
+    }
+  },
+  "details": [],
+  "notes": "Extraction suite compares LLM-extracted job_facts against committed hand labels. Coverage measures non-null attribute rates across all open jobs.",
+  "created_at": "2026-11-28T21:55:09.292566+00:00"
+}
