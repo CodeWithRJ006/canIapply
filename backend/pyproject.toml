@@ -29,6 +29,7 @@ dev = [
     "respx>=0.21.1",
     "ruff>=0.6.0",
     "mypy>=1.11.0",
+    "types-pyyaml>=6.0.12",
 ]
 
 [tool.ruff]
