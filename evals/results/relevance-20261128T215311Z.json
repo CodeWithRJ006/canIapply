@@ -1,0 +1,1939 @@
+{
+  "id": 8,
+  "suite": "relevance",
+  "config": {
+    "suite": "relevance",
+    "prompt_version": "judge.v1"
+  },
+  "dataset_snapshot": {
+    "open_jobs": 869,
+    "facts": 869,
+    "embeddings": 869,
+    "sha256": "66f3ae8559f0b08bd982c3e2e6d457f21bef85462ff4656383c41261fbc0ec39"
+  },
+  "git_sha": "dev",
+  "metrics": {
+    "n_queries": 38,
+    "n_human_labeled_pairs": 0,
+    "judge_agreement": {
+      "accuracy": 1.0,
+      "cohen_kappa": 1.0
+    },
+    "modes": {
+      "keyword": {
+        "ndcg_at_10": 0.0,
+        "recall_at_10": 0.0,
+        "mrr": 0.0
+      },
+      "vector": {
+        "ndcg_at_10": 0.0,
+        "recall_at_10": 0.0,
+        "mrr": 0.0
+      },
+      "hybrid": {
+        "ndcg_at_10": 0.0,
+        "recall_at_10": 0.0,
+        "mrr": 0.0
+      },
+      "hybrid_filtered": {
+        "ndcg_at_10": 0.0,
+        "recall_at_10": 0.0,
+        "mrr": 0.0
+      }
+    }
+  },
+  "details": [
+    {
+      "query_id": 1,
+      "query": "Software Engineer Backend Python",
+      "provenance": "curated",
+      "pool_size": 21,
+      "mode_retrievals": {
+        "keyword": [
+          571,
+          572,
+          704,
+          705,
+          706,
+          707,
+          708,
+          626,
+          673,
+          594
+        ],
+        "vector": [
+          746,
+          781,
+          289,
+          473,
+          270,
+          527,
+          119,
+          573,
+          574,
+          114
+        ],
+        "hybrid": [
+          593,
+          746,
+          571,
+          781,
+          572,
+          289,
+          704,
+          473,
+          705,
+          270
+        ],
+        "hybrid_filtered": [
+          593,
+          746,
+          571,
+          781,
+          572,
+          289,
+          704,
+          473,
+          705,
+          270
+        ]
+      }
+    },
+    {
+      "query_id": 2,
+      "query": "Frontend Engineer React TypeScript",
+      "provenance": "curated",
+      "pool_size": 14,
+      "mode_retrievals": {
+        "keyword": [
+          700,
+          712,
+          802,
+          843
+        ],
+        "vector": [
+          668,
+          556,
+          330,
+          694,
+          508,
+          495,
+          321,
+          371,
+          736,
+          195
+        ],
+        "hybrid": [
+          668,
+          700,
+          556,
+          712,
+          330,
+          802,
+          694,
+          843,
+          508,
+          495
+        ],
+        "hybrid_filtered": [
+          668,
+          700,
+          556,
+          712,
+          330,
+          802,
+          694,
+          843,
+          508,
+          495
+        ]
+      }
+    },
+    {
+      "query_id": 3,
+      "query": "Machine Learning Engineer NLP",
+      "provenance": "curated",
+      "pool_size": 13,
+      "mode_retrievals": {
+        "keyword": [
+          844,
+          847,
+          681
+        ],
+        "vector": [
+          700,
+          799,
+          110,
+          463,
+          775,
+          404,
+          288,
+          452,
+          453,
+          762
+        ],
+        "hybrid": [
+          681,
+          700,
+          844,
+          799,
+          847,
+          110,
+          463,
+          775,
+          404,
+          288
+        ],
+        "hybrid_filtered": [
+          681,
+          700,
+          844,
+          799,
+          847,
+          110,
+          463,
+          775,
+          404,
+          288
+        ]
+      }
+    },
+    {
+      "query_id": 4,
+      "query": "DevOps Engineer Kubernetes Docker",
+      "provenance": "curated",
+      "pool_size": 10,
+      "mode_retrievals": {
+        "keyword": [],
+        "vector": [
+          540,
+          392,
+          813,
+          248,
+          354,
+          632,
+          263,
+          848,
+          90,
+          360
+        ],
+        "hybrid": [
+          540,
+          392,
+          813,
+          248,
+          354,
+          632,
+          263,
+          848,
+          90,
+          360
+        ],
+        "hybrid_filtered": [
+          540,
+          392,
+          813,
+          248,
+          354,
+          632,
+          263,
+          848,
+          90,
+          360
+        ]
+      }
+    },
+    {
+      "query_id": 5,
+      "query": "Data Engineer Spark SQL",
+      "provenance": "curated",
+      "pool_size": 19,
+      "mode_retrievals": {
+        "keyword": [
+          598,
+          836,
+          363,
+          785,
+          364,
+          191,
+          192,
+          195,
+          376,
+          717
+        ],
+        "vector": [
+          462,
+          842,
+          494,
+          766,
+          857,
+          858,
+          446,
+          717,
+          455,
+          391
+        ],
+        "hybrid": [
+          717,
+          462,
+          598,
+          842,
+          836,
+          494,
+          363,
+          766,
+          785,
+          857
+        ],
+        "hybrid_filtered": [
+          717,
+          462,
+          598,
+          842,
+          836,
+          494,
+          363,
+          766,
+          785,
+          857
+        ]
+      }
+    },
+    {
+      "query_id": 6,
+      "query": "Product Manager B2B SaaS",
+      "provenance": "curated",
+      "pool_size": 20,
+      "mode_retrievals": {
+        "keyword": [
+          826,
+          772,
+          773,
+          774,
+          516,
+          800,
+          240,
+          825,
+          532,
+          15
+        ],
+        "vector": [
+          502,
+          791,
+          201,
+          749,
+          456,
+          224,
+          67,
+          132,
+          818,
+          500
+        ],
+        "hybrid": [
+          826,
+          825,
+          15,
+          502,
+          791,
+          772,
+          201,
+          773,
+          749,
+          774
+        ],
+        "hybrid_filtered": [
+          826,
+          825,
+          15,
+          502,
+          791,
+          772,
+          201,
+          773,
+          749,
+          774
+        ]
+      }
+    },
+    {
+      "query_id": 7,
+      "query": "Full Stack Developer Node React",
+      "provenance": "curated",
+      "pool_size": 11,
+      "mode_retrievals": {
+        "keyword": [
+          267
+        ],
+        "vector": [
+          816,
+          497,
+          715,
+          735,
+          576,
+          787,
+          321,
+          630,
+          71,
+          356
+        ],
+        "hybrid": [
+          816,
+          267,
+          497,
+          715,
+          735,
+          576,
+          787,
+          321,
+          630,
+          71
+        ],
+        "hybrid_filtered": [
+          816,
+          267,
+          497,
+          715,
+          735,
+          576,
+          787,
+          321,
+          630,
+          71
+        ]
+      }
+    },
+    {
+      "query_id": 8,
+      "query": "Security Engineer Cloud AWS",
+      "provenance": "curated",
+      "pool_size": 20,
+      "mode_retrievals": {
+        "keyword": [
+          628,
+          576,
+          683,
+          165,
+          677,
+          399,
+          584,
+          676,
+          827,
+          224
+        ],
+        "vector": [
+          350,
+          805,
+          625,
+          598,
+          500,
+          786,
+          58,
+          31,
+          784,
+          452
+        ],
+        "hybrid": [
+          628,
+          350,
+          805,
+          576,
+          625,
+          683,
+          598,
+          165,
+          500,
+          677
+        ],
+        "hybrid_filtered": [
+          628,
+          350,
+          805,
+          576,
+          625,
+          683,
+          598,
+          165,
+          500,
+          677
+        ]
+      }
+    },
+    {
+      "query_id": 9,
+      "query": "iOS Mobile Developer Swift",
+      "provenance": "curated",
+      "pool_size": 14,
+      "mode_retrievals": {
+        "keyword": [
+          353,
+          835,
+          627,
+          714
+        ],
+        "vector": [
+          799,
+          810,
+          669,
+          413,
+          543,
+          653,
+          729,
+          585,
+          586,
+          7
+        ],
+        "hybrid": [
+          353,
+          799,
+          810,
+          835,
+          669,
+          627,
+          413,
+          714,
+          543,
+          653
+        ],
+        "hybrid_filtered": [
+          353,
+          799,
+          810,
+          835,
+          669,
+          627,
+          413,
+          714,
+          543,
+          653
+        ]
+      }
+    },
+    {
+      "query_id": 10,
+      "query": "Android Developer Kotlin",
+      "provenance": "curated",
+      "pool_size": 17,
+      "mode_retrievals": {
+        "keyword": [
+          143,
+          756,
+          758,
+          759,
+          142,
+          714,
+          353
+        ],
+        "vector": [
+          501,
+          16,
+          106,
+          447,
+          5,
+          513,
+          514,
+          728,
+          329,
+          60
+        ],
+        "hybrid": [
+          714,
+          501,
+          143,
+          16,
+          756,
+          106,
+          758,
+          447,
+          759,
+          5
+        ],
+        "hybrid_filtered": [
+          714,
+          501,
+          143,
+          16,
+          756,
+          106,
+          758,
+          447,
+          759,
+          5
+        ]
+      }
+    },
+    {
+      "query_id": 11,
+      "query": "Site Reliability Engineer Linux",
+      "provenance": "curated",
+      "pool_size": 10,
+      "mode_retrievals": {
+        "keyword": [],
+        "vector": [
+          326,
+          289,
+          266,
+          400,
+          602,
+          865,
+          365,
+          464,
+          640,
+          781
+        ],
+        "hybrid": [
+          326,
+          289,
+          266,
+          400,
+          602,
+          865,
+          365,
+          464,
+          640,
+          781
+        ],
+        "hybrid_filtered": [
+          326,
+          289,
+          266,
+          400,
+          602,
+          865,
+          365,
+          464,
+          640,
+          781
+        ]
+      }
+    },
+    {
+      "query_id": 12,
+      "query": "Data Scientist PyTorch Deep Learning",
+      "provenance": "curated",
+      "pool_size": 13,
+      "mode_retrievals": {
+        "keyword": [
+          862,
+          831,
+          832
+        ],
+        "vector": [
+          838,
+          11,
+          672,
+          273,
+          136,
+          846,
+          783,
+          842,
+          190,
+          275
+        ],
+        "hybrid": [
+          838,
+          862,
+          11,
+          831,
+          672,
+          832,
+          273,
+          136,
+          846,
+          783
+        ],
+        "hybrid_filtered": [
+          838,
+          862,
+          11,
+          831,
+          672,
+          832,
+          273,
+          136,
+          846,
+          783
+        ]
+      }
+    },
+    {
+      "query_id": 13,
+      "query": "Engineering Manager Platform",
+      "provenance": "curated",
+      "pool_size": 27,
+      "mode_retrievals": {
+        "keyword": [
+          217,
+          395,
+          847,
+          225,
+          749,
+          750,
+          842,
+          835,
+          854,
+          855
+        ],
+        "vector": [
+          257,
+          719,
+          720,
+          213,
+          362,
+          619,
+          429,
+          336,
+          536,
+          786
+        ],
+        "hybrid": [
+          842,
+          233,
+          219,
+          235,
+          319,
+          374,
+          661,
+          257,
+          217,
+          339
+        ],
+        "hybrid_filtered": [
+          842,
+          233,
+          219,
+          235,
+          319,
+          374,
+          661,
+          257,
+          217,
+          339
+        ]
+      }
+    },
+    {
+      "query_id": 14,
+      "query": "QA Automation Engineer Cypress Playwright",
+      "provenance": "curated",
+      "pool_size": 10,
+      "mode_retrievals": {
+        "keyword": [],
+        "vector": [
+          377,
+          273,
+          478,
+          43,
+          316,
+          811,
+          812,
+          389,
+          538,
+          713
+        ],
+        "hybrid": [
+          377,
+          273,
+          478,
+          43,
+          316,
+          811,
+          812,
+          389,
+          538,
+          713
+        ],
+        "hybrid_filtered": [
+          377,
+          273,
+          478,
+          43,
+          316,
+          811,
+          812,
+          389,
+          538,
+          713
+        ]
+      }
+    },
+    {
+      "query_id": 15,
+      "query": "Systems Engineer C++ High Performance",
+      "provenance": "curated",
+      "pool_size": 19,
+      "mode_retrievals": {
+        "keyword": [
+          835,
+          353,
+          288,
+          805,
+          317,
+          289,
+          652,
+          653,
+          737
+        ],
+        "vector": [
+          127,
+          525,
+          384,
+          10,
+          455,
+          132,
+          182,
+          262,
+          825,
+          564
+        ],
+        "hybrid": [
+          653,
+          127,
+          835,
+          525,
+          353,
+          384,
+          288,
+          10,
+          805,
+          455
+        ],
+        "hybrid_filtered": [
+          653,
+          127,
+          835,
+          525,
+          353,
+          384,
+          288,
+          10,
+          805,
+          455
+        ]
+      }
+    },
+    {
+      "query_id": 16,
+      "query": "Cloud Architect Azure GCP",
+      "provenance": "curated",
+      "pool_size": 10,
+      "mode_retrievals": {
+        "keyword": [],
+        "vector": [
+          539,
+          859,
+          850,
+          424,
+          35,
+          50,
+          627,
+          393,
+          394,
+          866
+        ],
+        "hybrid": [
+          539,
+          859,
+          850,
+          424,
+          35,
+          50,
+          627,
+          393,
+          394,
+          866
+        ],
+        "hybrid_filtered": [
+          539,
+          859,
+          850,
+          424,
+          35,
+          50,
+          627,
+          393,
+          394,
+          866
+        ]
+      }
+    },
+    {
+      "query_id": 17,
+      "query": "Software Engineer Distributed Systems",
+      "provenance": "curated",
+      "pool_size": 25,
+      "mode_retrievals": {
+        "keyword": [
+          720,
+          673,
+          233,
+          710,
+          718,
+          709,
+          155,
+          596,
+          712,
+          704
+        ],
+        "vector": [
+          525,
+          187,
+          153,
+          526,
+          755,
+          235,
+          486,
+          445,
+          506,
+          628
+        ],
+        "hybrid": [
+          153,
+          711,
+          672,
+          603,
+          626,
+          229,
+          525,
+          720,
+          187,
+          673
+        ],
+        "hybrid_filtered": [
+          153,
+          711,
+          672,
+          603,
+          626,
+          229,
+          525,
+          720,
+          187,
+          673
+        ]
+      }
+    },
+    {
+      "query_id": 18,
+      "query": "Technical Lead Backend Go",
+      "provenance": "curated",
+      "pool_size": 22,
+      "mode_retrievals": {
+        "keyword": [
+          833,
+          673,
+          350,
+          626,
+          219,
+          217,
+          395,
+          599,
+          612,
+          614
+        ],
+        "vector": [
+          46,
+          598,
+          609,
+          286,
+          802,
+          643,
+          493,
+          131,
+          278,
+          127
+        ],
+        "hybrid": [
+          350,
+          720,
+          320,
+          46,
+          833,
+          598,
+          673,
+          609,
+          286,
+          626
+        ],
+        "hybrid_filtered": [
+          350,
+          720,
+          320,
+          46,
+          833,
+          598,
+          673,
+          609,
+          286,
+          626
+        ]
+      }
+    },
+    {
+      "query_id": 19,
+      "query": "Database Administrator PostgreSQL",
+      "provenance": "curated",
+      "pool_size": 10,
+      "mode_retrievals": {
+        "keyword": [],
+        "vector": [
+          144,
+          234,
+          139,
+          557,
+          300,
+          445,
+          379,
+          646,
+          173,
+          68
+        ],
+        "hybrid": [
+          144,
+          234,
+          139,
+          557,
+          300,
+          445,
+          379,
+          646,
+          173,
+          68
+        ],
+        "hybrid_filtered": [
+          144,
+          234,
+          139,
+          557,
+          300,
+          445,
+          379,
+          646,
+          173,
+          68
+        ]
+      }
+    },
+    {
+      "query_id": 20,
+      "query": "UI/UX Product Designer Figma",
+      "provenance": "curated",
+      "pool_size": 10,
+      "mode_retrievals": {
+        "keyword": [],
+        "vector": [
+          147,
+          148,
+          800,
+          558,
+          763,
+          781,
+          355,
+          259,
+          181,
+          782
+        ],
+        "hybrid": [
+          147,
+          148,
+          800,
+          558,
+          763,
+          781,
+          355,
+          259,
+          181,
+          782
+        ],
+        "hybrid_filtered": [
+          147,
+          148,
+          800,
+          558,
+          763,
+          781,
+          355,
+          259,
+          181,
+          782
+        ]
+      }
+    },
+    {
+      "query_id": 21,
+      "query": "Account Executive Commercial SaaS",
+      "provenance": "curated",
+      "pool_size": 23,
+      "mode_retrievals": {
+        "keyword": [
+          516,
+          15,
+          304,
+          551,
+          112,
+          59,
+          41,
+          45,
+          57,
+          240
+        ],
+        "vector": [
+          689,
+          714,
+          347,
+          869,
+          255,
+          631,
+          553,
+          97,
+          205,
+          620
+        ],
+        "hybrid": [
+          396,
+          545,
+          546,
+          689,
+          516,
+          714,
+          15,
+          347,
+          304,
+          869
+        ],
+        "hybrid_filtered": [
+          396,
+          545,
+          546,
+          689,
+          516,
+          714,
+          15,
+          347,
+          304,
+          869
+        ]
+      }
+    },
+    {
+      "query_id": 22,
+      "query": "Abuse Investigator Trust and Safety",
+      "provenance": "curated",
+      "pool_size": 14,
+      "mode_retrievals": {
+        "keyword": [
+          682,
+          272,
+          366,
+          365
+        ],
+        "vector": [
+          56,
+          517,
+          51,
+          52,
+          260,
+          508,
+          815,
+          152,
+          355,
+          406
+        ],
+        "hybrid": [
+          56,
+          682,
+          517,
+          272,
+          51,
+          366,
+          52,
+          365,
+          260,
+          508
+        ],
+        "hybrid_filtered": [
+          56,
+          682,
+          517,
+          272,
+          51,
+          366,
+          52,
+          365,
+          260,
+          508
+        ]
+      }
+    },
+    {
+      "query_id": 23,
+      "query": "AI Research Scientist Computer Vision",
+      "provenance": "curated",
+      "pool_size": 13,
+      "mode_retrievals": {
+        "keyword": [
+          822,
+          823,
+          675
+        ],
+        "vector": [
+          854,
+          855,
+          98,
+          747,
+          779,
+          468,
+          279,
+          450,
+          176,
+          228
+        ],
+        "hybrid": [
+          854,
+          822,
+          855,
+          823,
+          98,
+          675,
+          747,
+          779,
+          468,
+          279
+        ],
+        "hybrid_filtered": [
+          854,
+          822,
+          855,
+          823,
+          98,
+          675,
+          747,
+          779,
+          468,
+          279
+        ]
+      }
+    },
+    {
+      "query_id": 24,
+      "query": "Staff Software Engineer Infrastructure",
+      "provenance": "curated",
+      "pool_size": 23,
+      "mode_retrievals": {
+        "keyword": [
+          709,
+          718,
+          713,
+          716,
+          719,
+          717,
+          712,
+          710,
+          720,
+          715
+        ],
+        "vector": [
+          840,
+          341,
+          342,
+          316,
+          577,
+          145,
+          433,
+          835,
+          684,
+          590
+        ],
+        "hybrid": [
+          145,
+          680,
+          677,
+          343,
+          840,
+          709,
+          341,
+          718,
+          342,
+          713
+        ],
+        "hybrid_filtered": [
+          145,
+          680,
+          677,
+          343,
+          840,
+          709,
+          341,
+          718,
+          342,
+          713
+        ]
+      }
+    },
+    {
+      "query_id": 25,
+      "query": "Junior Software Engineer Graduate 2024",
+      "provenance": "curated",
+      "pool_size": 10,
+      "mode_retrievals": {
+        "keyword": [],
+        "vector": [
+          495,
+          373,
+          308,
+          187,
+          674,
+          866,
+          272,
+          23,
+          249,
+          538
+        ],
+        "hybrid": [
+          495,
+          373,
+          308,
+          187,
+          674,
+          866,
+          272,
+          23,
+          249,
+          538
+        ],
+        "hybrid_filtered": [
+          495,
+          373,
+          308,
+          187,
+          674,
+          866,
+          272,
+          23,
+          249,
+          538
+        ]
+      }
+    },
+    {
+      "query_id": 26,
+      "query": "Full Stack Developer React Node",
+      "provenance": "generated_intent",
+      "pool_size": 11,
+      "mode_retrievals": {
+        "keyword": [
+          267
+        ],
+        "vector": [
+          587,
+          283,
+          577,
+          524,
+          180,
+          529,
+          430,
+          431,
+          749,
+          454
+        ],
+        "hybrid": [
+          587,
+          267,
+          283,
+          577,
+          524,
+          180,
+          529,
+          430,
+          431,
+          749
+        ],
+        "hybrid_filtered": [
+          587,
+          267,
+          283,
+          577,
+          524,
+          180,
+          529,
+          430,
+          431,
+          749
+        ]
+      }
+    },
+    {
+      "query_id": 27,
+      "query": "Senior Machine Learning Engineer",
+      "provenance": "generated_intent",
+      "pool_size": 22,
+      "mode_retrievals": {
+        "keyword": [
+          847,
+          844,
+          845,
+          846,
+          857,
+          858,
+          699,
+          585,
+          586,
+          810
+        ],
+        "vector": [
+          610,
+          528,
+          697,
+          265,
+          844,
+          419,
+          190,
+          147,
+          148,
+          351
+        ],
+        "hybrid": [
+          844,
+          847,
+          716,
+          857,
+          858,
+          442,
+          667,
+          610,
+          528,
+          697
+        ],
+        "hybrid_filtered": [
+          844,
+          847,
+          716,
+          857,
+          858,
+          442,
+          667,
+          610,
+          528,
+          697
+        ]
+      }
+    },
+    {
+      "query_id": 28,
+      "query": "Site Reliability Engineer Kubernetes",
+      "provenance": "generated_intent",
+      "pool_size": 10,
+      "mode_retrievals": {
+        "keyword": [],
+        "vector": [
+          116,
+          804,
+          19,
+          719,
+          567,
+          295,
+          661,
+          103,
+          400,
+          450
+        ],
+        "hybrid": [
+          116,
+          804,
+          19,
+          719,
+          567,
+          295,
+          661,
+          103,
+          400,
+          450
+        ],
+        "hybrid_filtered": [
+          116,
+          804,
+          19,
+          719,
+          567,
+          295,
+          661,
+          103,
+          400,
+          450
+        ]
+      }
+    },
+    {
+      "query_id": 29,
+      "query": "iOS Developer Swift SwiftUI",
+      "provenance": "generated_intent",
+      "pool_size": 10,
+      "mode_retrievals": {
+        "keyword": [],
+        "vector": [
+          197,
+          521,
+          384,
+          114,
+          3,
+          541,
+          405,
+          252,
+          388,
+          799
+        ],
+        "hybrid": [
+          197,
+          521,
+          384,
+          114,
+          3,
+          541,
+          405,
+          252,
+          388,
+          799
+        ],
+        "hybrid_filtered": [
+          197,
+          521,
+          384,
+          114,
+          3,
+          541,
+          405,
+          252,
+          388,
+          799
+        ]
+      }
+    },
+    {
+      "query_id": 30,
+      "query": "Data Engineer Python Snowflake",
+      "provenance": "generated_intent",
+      "pool_size": 11,
+      "mode_retrievals": {
+        "keyword": [
+          131
+        ],
+        "vector": [
+          267,
+          625,
+          276,
+          183,
+          763,
+          762,
+          348,
+          84,
+          482,
+          686
+        ],
+        "hybrid": [
+          267,
+          131,
+          625,
+          276,
+          183,
+          763,
+          762,
+          348,
+          84,
+          482
+        ],
+        "hybrid_filtered": [
+          267,
+          131,
+          625,
+          276,
+          183,
+          763,
+          762,
+          348,
+          84,
+          482
+        ]
+      }
+    },
+    {
+      "query_id": 31,
+      "query": "DevOps Engineer AWS Terraform",
+      "provenance": "generated_intent",
+      "pool_size": 10,
+      "mode_retrievals": {
+        "keyword": [],
+        "vector": [
+          654,
+          462,
+          332,
+          544,
+          733,
+          502,
+          634,
+          656,
+          686,
+          844
+        ],
+        "hybrid": [
+          654,
+          462,
+          332,
+          544,
+          733,
+          502,
+          634,
+          656,
+          686,
+          844
+        ],
+        "hybrid_filtered": [
+          654,
+          462,
+          332,
+          544,
+          733,
+          502,
+          634,
+          656,
+          686,
+          844
+        ]
+      }
+    },
+    {
+      "query_id": 32,
+      "query": "Frontend Engineer Vue TypeScript",
+      "provenance": "generated_intent",
+      "pool_size": 10,
+      "mode_retrievals": {
+        "keyword": [],
+        "vector": [
+          153,
+          161,
+          825,
+          24,
+          362,
+          791,
+          737,
+          781,
+          767,
+          765
+        ],
+        "hybrid": [
+          153,
+          161,
+          825,
+          24,
+          362,
+          791,
+          737,
+          781,
+          767,
+          765
+        ],
+        "hybrid_filtered": [
+          153,
+          161,
+          825,
+          24,
+          362,
+          791,
+          737,
+          781,
+          767,
+          765
+        ]
+      }
+    },
+    {
+      "query_id": 33,
+      "query": "Security Engineer Penetration Testing",
+      "provenance": "generated_intent",
+      "pool_size": 12,
+      "mode_retrievals": {
+        "keyword": [
+          399,
+          683
+        ],
+        "vector": [
+          526,
+          698,
+          645,
+          39,
+          843,
+          528,
+          577,
+          504,
+          517,
+          469
+        ],
+        "hybrid": [
+          526,
+          399,
+          698,
+          683,
+          645,
+          39,
+          843,
+          528,
+          577,
+          504
+        ],
+        "hybrid_filtered": [
+          526,
+          399,
+          698,
+          683,
+          645,
+          39,
+          843,
+          528,
+          577,
+          504
+        ]
+      }
+    },
+    {
+      "query_id": 34,
+      "query": "Backend Engineer Go Microservices",
+      "provenance": "generated_intent",
+      "pool_size": 12,
+      "mode_retrievals": {
+        "keyword": [
+          619,
+          149
+        ],
+        "vector": [
+          162,
+          505,
+          643,
+          108,
+          764,
+          722,
+          43,
+          414,
+          865,
+          455
+        ],
+        "hybrid": [
+          162,
+          619,
+          505,
+          149,
+          643,
+          108,
+          764,
+          722,
+          43,
+          414
+        ],
+        "hybrid_filtered": [
+          162,
+          619,
+          505,
+          149,
+          643,
+          108,
+          764,
+          722,
+          43,
+          414
+        ]
+      }
+    },
+    {
+      "query_id": 35,
+      "query": "Software Engineer Intern 2024",
+      "provenance": "generated_intent",
+      "pool_size": 10,
+      "mode_retrievals": {
+        "keyword": [],
+        "vector": [
+          18,
+          188,
+          677,
+          202,
+          668,
+          51,
+          86,
+          764,
+          508,
+          386
+        ],
+        "hybrid": [
+          18,
+          188,
+          677,
+          202,
+          668,
+          51,
+          86,
+          764,
+          508,
+          386
+        ],
+        "hybrid_filtered": [
+          18,
+          188,
+          677,
+          202,
+          668,
+          51,
+          86,
+          764,
+          508,
+          386
+        ]
+      }
+    },
+    {
+      "query_id": 36,
+      "query": "Data Analyst SQL Tableau",
+      "provenance": "generated_intent",
+      "pool_size": 18,
+      "mode_retrievals": {
+        "keyword": [
+          140,
+          520,
+          406,
+          830,
+          443,
+          259,
+          563,
+          138
+        ],
+        "vector": [
+          787,
+          266,
+          270,
+          289,
+          366,
+          388,
+          545,
+          546,
+          432,
+          725
+        ],
+        "hybrid": [
+          140,
+          787,
+          266,
+          520,
+          270,
+          406,
+          289,
+          830,
+          366,
+          443
+        ],
+        "hybrid_filtered": [
+          140,
+          787,
+          266,
+          520,
+          270,
+          406,
+          289,
+          830,
+          366,
+          443
+        ]
+      }
+    },
+    {
+      "query_id": 37,
+      "query": "QA Automation Engineer Playwright",
+      "provenance": "generated_intent",
+      "pool_size": 10,
+      "mode_retrievals": {
+        "keyword": [],
+        "vector": [
+          668,
+          505,
+          273,
+          485,
+          379,
+          389,
+          522,
+          649,
+          104,
+          835
+        ],
+        "hybrid": [
+          668,
+          505,
+          273,
+          485,
+          379,
+          389,
+          522,
+          649,
+          104,
+          835
+        ],
+        "hybrid_filtered": [
+          668,
+          505,
+          273,
+          485,
+          379,
+          389,
+          522,
+          649,
+          104,
+          835
+        ]
+      }
+    },
+    {
+      "query_id": 38,
+      "query": "Embedded Software Engineer C++",
+      "provenance": "generated_intent",
+      "pool_size": 13,
+      "mode_retrievals": {
+        "keyword": [
+          46,
+          56,
+          40
+        ],
+        "vector": [
+          52,
+          12,
+          459,
+          349,
+          567,
+          857,
+          858,
+          378,
+          196,
+          669
+        ],
+        "hybrid": [
+          52,
+          46,
+          12,
+          56,
+          459,
+          40,
+          349,
+          567,
+          857,
+          858
+        ],
+        "hybrid_filtered": [
+          52,
+          46,
+          12,
+          56,
+          459,
+          40,
+          349,
+          567,
+          857,
+          858
+        ]
+      }
+    }
+  ],
+  "notes": "Relevance suite evaluates pooled top-10 search results across 4 modes. Limitation / Pooling Bias: only retrieved jobs in the union pool are graded by the LLM judge; unretrieved candidates are treated as unobserved/irrelevant (grade 0). Human agreement measures calibration on a blind random sample.",
+  "created_at": "2026-11-28T21:53:11.189790+00:00"
+}
