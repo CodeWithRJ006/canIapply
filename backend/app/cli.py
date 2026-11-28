@@ -1,16 +1,19 @@
+import datetime
 from collections import Counter
 from typing import Annotated
 
 import httpx
 import typer
 from rich.console import Console
+from rich.progress import BarColumn, Progress, SpinnerColumn, TaskProgressColumn, TextColumn
 from rich.table import Table
 from sqlalchemy import func, select
 
 from app.db import SessionLocal
+from app.embeddings import get_embedder
 from app.ingest.client import DEFAULT_USER_AGENT
 from app.ingest.engine import IngestionEngine, load_companies
-from app.models import Job, JobStatus
+from app.models import Job, JobEmbedding, JobStatus
 
 cli_app = typer.Typer(help="CanIApply CLI commands")
 console = Console()
@@ -169,6 +172,72 @@ def index_stats() -> None:
                 "\n[yellow]Gate G1 Check: No cities currently have >= 10 open jobs.[/yellow]"
             )
 
+    finally:
+        db.close()
+
+
+@cli_app.command(name="embed")
+def embed() -> None:
+    """Embeds open jobs with no embedding or a stale content_hash."""
+    embedder = get_embedder()
+    db = SessionLocal()
+    try:
+        # Find open jobs that either have no embedding or embedding content_hash != job content_hash
+        stmt = (
+            select(Job)
+            .outerjoin(JobEmbedding, Job.id == JobEmbedding.job_id)
+            .where(
+                Job.status == JobStatus.open,
+                (JobEmbedding.job_id.is_(None)) | (JobEmbedding.content_hash != Job.content_hash),
+            )
+            .order_by(Job.id)
+        )
+        jobs_to_embed = list(db.execute(stmt).scalars().all())
+
+        if not jobs_to_embed:
+            console.print("[green]All open jobs are already embedded and up-to-date.[/green]")
+            return
+
+        total = len(jobs_to_embed)
+        console.print(f"[cyan]Found {total} open jobs requiring embeddings...[/cyan]")
+
+        batch_size = 32
+        with Progress(
+            SpinnerColumn(),
+            TextColumn("[progress.description]{task.description}"),
+            BarColumn(),
+            TaskProgressColumn(),
+            console=console,
+        ) as progress:
+            task = progress.add_task("[green]Embedding jobs...", total=total)
+
+            for i in range(0, total, batch_size):
+                batch_jobs = jobs_to_embed[i : i + batch_size]
+                # job text = title + newline + first 2000 chars of description
+                texts = [f"{job.title}\n{job.description_text[:2000]}" for job in batch_jobs]
+                vectors = embedder.embed(texts)
+
+                now = datetime.datetime.now(datetime.UTC)
+                for job, vec in zip(batch_jobs, vectors, strict=True):
+                    existing_emb = db.get(JobEmbedding, job.id)
+                    if existing_emb is None:
+                        new_emb = JobEmbedding(
+                            job_id=job.id,
+                            model="BAAI/bge-small-en-v1.5",
+                            embedding=vec,
+                            content_hash=job.content_hash,
+                            created_at=now,
+                        )
+                        db.add(new_emb)
+                    else:
+                        existing_emb.embedding = vec
+                        existing_emb.content_hash = job.content_hash
+                        existing_emb.created_at = now
+
+                db.commit()
+                progress.advance(task, advance=len(batch_jobs))
+
+        console.print(f"[bold green]Successfully embedded {total} jobs.[/bold green]")
     finally:
         db.close()
 

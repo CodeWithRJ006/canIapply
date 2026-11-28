@@ -1,4 +1,4 @@
-.PHONY: up down logs migrate test check fmt gen-api ingest
+.PHONY: up down logs migrate test check fmt gen-api ingest embed
 
 up:
 	docker compose up -d
@@ -14,6 +14,9 @@ migrate:
 
 ingest:
 	cd backend && uv run python -m app.cli ingest
+
+embed:
+	cd backend && uv run python -m app.cli embed
 
 test:
 	cd backend && uv run pytest
