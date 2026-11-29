@@ -14,6 +14,7 @@ import { Skeleton } from '../components/Skeleton';
 import { ErrorBanner } from '../components/ErrorBanner';
 import {
   fetchEvalRuns,
+  fetchMethodology,
   type EvalRunOut,
 } from '../api/client';
 
@@ -83,6 +84,13 @@ export interface FitMetrics {
   };
 }
 
+export interface DatasetSnapshot {
+  open_jobs?: number;
+  facts?: number;
+  embeddings?: number;
+  sha256?: string;
+}
+
 function formatDate(isoStr?: string | null): string {
   if (!isoStr) return 'N/A';
   try {
@@ -93,10 +101,75 @@ function formatDate(isoStr?: string | null): string {
   }
 }
 
+const RunDetailsBlock: React.FC<{
+  suite: string;
+  run?: EvalRunOut;
+}> = ({ suite, run }) => {
+  if (!run) return null;
+
+  return (
+    <div
+      data-testid={`run-details-${suite}`}
+      className="p-3 bg-bg/50 border border-rule rounded-[4px] font-mono text-xs space-y-2"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div className="flex items-center gap-2">
+          <span className="text-muted uppercase font-semibold">Run #{run.id}</span>
+          <span className="text-muted">•</span>
+          <span className="text-ink">{formatDate(run.created_at)}</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="text-muted">Git commit:</span>
+          <a
+            href={`https://github.com/CodeWithRJ006/canIapply/commit/${run.git_sha}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid={`run-git-sha-${suite}`}
+            className="text-accent hover:underline font-bold"
+          >
+            {run.git_sha.slice(0, 7)} ↗
+          </a>
+        </div>
+      </div>
+
+      {run.dataset_snapshot && (() => {
+        const snap = (run.dataset_snapshot as unknown as DatasetSnapshot) || {};
+        return (
+          <div
+            data-testid={`dataset-snapshot-${suite}`}
+            className="pt-2 border-t border-rule/50 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted"
+          >
+            <span className="uppercase text-[10px] font-bold text-ink/70">
+              Dataset Snapshot:
+            </span>
+            <span>
+              open_jobs: <strong className="text-ink">{snap.open_jobs ?? '—'}</strong>
+            </span>
+            <span>
+              facts: <strong className="text-ink">{snap.facts ?? '—'}</strong>
+            </span>
+            <span>
+              embeddings:{' '}
+              <strong className="text-ink">{snap.embeddings ?? '—'}</strong>
+            </span>
+            <span className="truncate max-w-sm" title={String(snap.sha256 || '')}>
+              sha256:{' '}
+              <strong className="text-ink">
+                {snap.sha256 ? `${snap.sha256.slice(0, 16)}...` : '—'}
+              </strong>
+            </span>
+          </div>
+        );
+      })()}
+    </div>
+  );
+};
+
 export const EvalsPage: React.FC = () => {
   const [runs, setRuns] = useState<EvalRunOut[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+  const [methodology, setMethodology] = useState<string>('');
 
   // Grouped runs by suite and selected run per suite
   const [selectedRunIds, setSelectedRunIds] = useState<Record<string, number>>({});
@@ -105,8 +178,14 @@ export const EvalsPage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const allRuns = await fetchEvalRuns();
+      const [allRuns, meth] = await Promise.all([
+        fetchEvalRuns(),
+        fetchMethodology().catch(() => ({ content: '' })),
+      ]);
       setRuns(allRuns);
+      if (meth.content) {
+        setMethodology(meth.content);
+      }
 
       // Default to latest run for each suite
       const initial: Record<string, number> = {};
@@ -178,6 +257,13 @@ export const EvalsPage: React.FC = () => {
   // Stat 4: Fit evidence-valid rate
   const evidenceValidRate = fitMetrics.evidence_valid_rate ?? 0;
   const nFitCases = fitMetrics.n_cases ?? 0;
+
+  const handleRunSelect = (suite: string, runId: number) => {
+    setSelectedRunIds((prev) => ({
+      ...prev,
+      [suite]: runId,
+    }));
+  };
 
   // Chart 1 Data: Violation@10 by mode
   const constraintModes = constraintMetrics.modes || {};
@@ -297,6 +383,147 @@ export const EvalsPage: React.FC = () => {
         </span>
       </div>
 
+      {/* Methodology and limitations disclosure */}
+      <section aria-label="Methodology and limitations disclosure">
+        <details
+          data-testid="methodology-disclosure"
+          className="border border-rule rounded-[4px] bg-surface p-4 group"
+        >
+          <summary
+            data-testid="methodology-toggle"
+            className="cursor-pointer font-mono text-xs uppercase font-bold tracking-wider text-ink flex items-center justify-between select-none"
+          >
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-accent inline-block" />
+              <span>Methodology and limitations</span>
+            </div>
+            <span className="text-muted text-xs font-sans font-normal hover:text-ink">
+              Audit disclosure &amp; protocol ▾
+            </span>
+          </summary>
+          <div
+            data-testid="methodology-content"
+            className="mt-4 pt-4 border-t border-rule font-sans text-xs text-ink leading-relaxed whitespace-pre-wrap max-h-[500px] overflow-y-auto"
+          >
+            {methodology || 'Loading methodology disclosure...'}
+          </div>
+        </details>
+      </section>
+
+      {/* Per-Suite Run Selector Bar */}
+      <section
+        aria-label="Per-suite Run Selector"
+        data-testid="run-selectors-bar"
+        className="border border-rule rounded-[4px] bg-surface p-4 space-y-3 font-mono text-xs"
+      >
+        <div className="flex items-center justify-between">
+          <span className="font-bold text-ink uppercase tracking-wider text-[11px]">
+            Per-Suite Run Selector (Latest by default)
+          </span>
+          <span className="text-muted text-[10px]">
+            Switching a run refreshes metrics, charts &amp; dataset snapshots
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-rule/50">
+          {/* Constraint Flip Selector */}
+          <div className="space-y-1">
+            <label
+              htmlFor="run-select-constraint_flip"
+              className="text-[10px] text-muted uppercase font-semibold block"
+            >
+              Constraint Flip
+            </label>
+            <select
+              id="run-select-constraint_flip"
+              data-testid="run-select-constraint_flip"
+              value={selectedRunIds.constraint_flip || ''}
+              onChange={(e) => handleRunSelect('constraint_flip', Number(e.target.value))}
+              className="w-full px-2 py-1 text-xs border border-rule rounded-[2px] bg-bg text-ink focus:outline-none focus:ring-1 focus:ring-accent"
+              aria-label="Select Constraint Flip Run"
+            >
+              {runsBySuite.constraint_flip.map((r) => (
+                <option key={r.id} value={r.id}>
+                  Run #{r.id} ({formatDate(r.created_at)}) - {r.git_sha.slice(0, 7)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Extraction Selector */}
+          <div className="space-y-1">
+            <label
+              htmlFor="run-select-extraction"
+              className="text-[10px] text-muted uppercase font-semibold block"
+            >
+              Extraction
+            </label>
+            <select
+              id="run-select-extraction"
+              data-testid="run-select-extraction"
+              value={selectedRunIds.extraction || ''}
+              onChange={(e) => handleRunSelect('extraction', Number(e.target.value))}
+              className="w-full px-2 py-1 text-xs border border-rule rounded-[2px] bg-bg text-ink focus:outline-none focus:ring-1 focus:ring-accent"
+              aria-label="Select Extraction Run"
+            >
+              {runsBySuite.extraction.map((r) => (
+                <option key={r.id} value={r.id}>
+                  Run #{r.id} ({formatDate(r.created_at)}) - {r.git_sha.slice(0, 7)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Relevance Selector */}
+          <div className="space-y-1">
+            <label
+              htmlFor="run-select-relevance"
+              className="text-[10px] text-muted uppercase font-semibold block"
+            >
+              Relevance Ranking
+            </label>
+            <select
+              id="run-select-relevance"
+              data-testid="run-select-relevance"
+              value={selectedRunIds.relevance || ''}
+              onChange={(e) => handleRunSelect('relevance', Number(e.target.value))}
+              className="w-full px-2 py-1 text-xs border border-rule rounded-[2px] bg-bg text-ink focus:outline-none focus:ring-1 focus:ring-accent"
+              aria-label="Select Relevance Run"
+            >
+              {runsBySuite.relevance.map((r) => (
+                <option key={r.id} value={r.id}>
+                  Run #{r.id} ({formatDate(r.created_at)}) - {r.git_sha.slice(0, 7)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Fit Selector */}
+          <div className="space-y-1">
+            <label
+              htmlFor="run-select-fit"
+              className="text-[10px] text-muted uppercase font-semibold block"
+            >
+              Fit Check Suite
+            </label>
+            <select
+              id="run-select-fit"
+              data-testid="run-select-fit"
+              value={selectedRunIds.fit || ''}
+              onChange={(e) => handleRunSelect('fit', Number(e.target.value))}
+              className="w-full px-2 py-1 text-xs border border-rule rounded-[2px] bg-bg text-ink focus:outline-none focus:ring-1 focus:ring-accent"
+              aria-label="Select Fit Check Run"
+            >
+              {runsBySuite.fit.map((r) => (
+                <option key={r.id} value={r.id}>
+                  Run #{r.id} ({formatDate(r.created_at)}) - {r.git_sha.slice(0, 7)}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </section>
+
       {/* Error & Loading States */}
       {error && (
         <ErrorBanner
@@ -401,7 +628,7 @@ export const EvalsPage: React.FC = () => {
               </div>
               <div className="pt-2 border-t border-rule/50 text-[10px] text-muted space-y-0.5">
                 <div>
-                  n = <strong className="text-ink">{nRelevancePairs}</strong> graded pairs
+                  n = <strong className="text-ink">{nRelevancePairs}</strong> pairs
                 </div>
                 <div>
                   Date:{' '}
@@ -463,6 +690,9 @@ export const EvalsPage: React.FC = () => {
                 </p>
               </div>
             </div>
+
+            {/* Run details & snapshot */}
+            <RunDetailsBlock suite="constraint_flip" run={selectedConstraintRun} />
 
             {/* Chart */}
             <div className="h-64 w-full" aria-label="Violation@10 by mode bar chart">
@@ -571,6 +801,9 @@ export const EvalsPage: React.FC = () => {
                 </p>
               </div>
             </div>
+
+            {/* Run details & snapshot */}
+            <RunDetailsBlock suite="relevance" run={selectedRelevanceRun} />
 
             {/* Chart */}
             <div
@@ -694,6 +927,9 @@ export const EvalsPage: React.FC = () => {
               </div>
             </div>
 
+            {/* Run details & snapshot */}
+            <RunDetailsBlock suite="extraction" run={selectedExtractionRun} />
+
             {/* Chart */}
             <div className="h-64 w-full" aria-label="Extraction accuracy by field bar chart">
               <ResponsiveContainer width="100%" height={250}>
@@ -781,6 +1017,51 @@ export const EvalsPage: React.FC = () => {
                   })}
                 </tbody>
               </table>
+            </div>
+          </section>
+
+          {/* Section 4: Fit Check Suite Run Details */}
+          <section
+            data-testid="section-fit-run"
+            aria-label="Fit Check Suite"
+            className="border border-rule rounded-[4px] bg-surface p-6 space-y-4"
+          >
+            <div>
+              <h2 className="font-mono text-xs uppercase tracking-wider font-bold text-ink">
+                Fit Check Suite Verification
+              </h2>
+              <p className="text-xs text-muted font-sans mt-0.5">
+                Evaluation of end-to-end fit checking, prompt injection resistance, and verbatim
+                quote verification.
+              </p>
+            </div>
+
+            <RunDetailsBlock suite="fit" run={selectedFitRun} />
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
+              <div className="p-3 border border-rule/50 rounded-[2px] bg-bg/30">
+                <span className="text-[10px] text-muted block uppercase">Cases Evaluated</span>
+                <strong className="text-sm text-ink">{fitMetrics.n_cases ?? 0}</strong>
+              </div>
+              <div className="p-3 border border-rule/50 rounded-[2px] bg-bg/30">
+                <span className="text-[10px] text-muted block uppercase">Evidence Valid</span>
+                <strong className="text-sm text-ok">
+                  {((fitMetrics.evidence_valid_rate ?? 0) * 100).toFixed(1)}%
+                </strong>
+              </div>
+              <div className="p-3 border border-rule/50 rounded-[2px] bg-bg/30">
+                <span className="text-[10px] text-muted block uppercase">Dropped Claims</span>
+                <strong className="text-sm text-ink">
+                  {((fitMetrics.dropped_claim_rate ?? 0) * 100).toFixed(1)}%
+                </strong>
+              </div>
+              <div className="p-3 border border-rule/50 rounded-[2px] bg-bg/30">
+                <span className="text-[10px] text-muted block uppercase">Injection Failures</span>
+                <strong className="text-sm text-ok">
+                  {fitMetrics.injection_eval?.injection_failures ?? 0} /{' '}
+                  {fitMetrics.injection_eval?.injection_cases_count ?? 0}
+                </strong>
+              </div>
             </div>
           </section>
         </>
