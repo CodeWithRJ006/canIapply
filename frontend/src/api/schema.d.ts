@@ -247,6 +247,8 @@ export interface components {
             rank: number;
             /** Eligibility Stated */
             eligibility_stated: boolean;
+            /** Url */
+            url?: string | null;
             /** Violates */
             violates: string[];
         };
@@ -398,6 +400,8 @@ export interface components {
             rank: number;
             /** Eligibility Stated */
             eligibility_stated: boolean;
+            /** Url */
+            url?: string | null;
         };
         /** ValidationError */
         ValidationError: {

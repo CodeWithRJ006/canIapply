@@ -33,6 +33,7 @@ class SearchHit:
     eligibility_stated: bool
     grad_year_min: int | None = None
     grad_year_max: int | None = None
+    url: str | None = None
 
 
 def configure_hnsw_session(session: Session) -> None:
@@ -99,23 +100,25 @@ def compute_violations(hit: SearchHit, filters: SearchFilters | None) -> list[st
     # City & Remote
     if filters.include_remote and filters.city:
         if hit.city != filters.city and not hit.is_remote:
-            violates.append("city")
+            violates.append(f"city: {hit.city or 'unknown'}")
     else:
         if filters.city is not None and hit.city != filters.city:
-            violates.append("city")
+            violates.append(f"city: {hit.city or 'unknown'}")
         if filters.remote is not None and hit.is_remote != filters.remote:
-            violates.append("remote")
+            violates.append(
+                f"remote: {str(hit.is_remote).lower() if hit.is_remote is not None else 'unknown'}"
+            )
 
     # Employment Type
     if filters.employment_type is not None and hit.employment_type != filters.employment_type:
-        violates.append("employment_type")
+        violates.append(f"type: {hit.employment_type}")
 
     # Graduation Year (violates if job states bounds and candidate year is outside them)
     if filters.grad_year is not None:
         if hit.grad_year_min is not None and hit.grad_year_min > filters.grad_year:
-            violates.append("grad_year")
+            violates.append(f"grad_year: min {hit.grad_year_min}")
         elif hit.grad_year_max is not None and hit.grad_year_max < filters.grad_year:
-            violates.append("grad_year")
+            violates.append(f"grad_year: max {hit.grad_year_max}")
 
     return violates
 
@@ -157,6 +160,7 @@ def _search_keyword(
         SELECT
             j.id AS job_id,
             j.title,
+            j.url,
             c.name AS company,
             jf.city,
             jf.is_remote,
@@ -193,6 +197,7 @@ def _search_keyword(
                 eligibility_stated=bool(row.eligibility_stated),
                 grad_year_min=row.grad_year_min,
                 grad_year_max=row.grad_year_max,
+                url=getattr(row, "url", None),
             )
         )
     return hits
@@ -221,6 +226,7 @@ def _search_vector(
         SELECT
             j.id AS job_id,
             j.title,
+            j.url,
             c.name AS company,
             jf.city,
             jf.is_remote,
@@ -258,6 +264,7 @@ def _search_vector(
             eligibility_stated=bool(row.eligibility_stated),
             grad_year_min=row.grad_year_min,
             grad_year_max=row.grad_year_max,
+            url=getattr(row, "url", None),
         )
         hits.append((hit, dist))
     return hits
@@ -318,6 +325,7 @@ def _search_hybrid(
         SELECT
             j.id AS job_id,
             j.title,
+            j.url,
             c.name AS company,
             jf.city,
             jf.is_remote,
@@ -389,6 +397,7 @@ def _search_hybrid(
                 eligibility_stated=bool(raw.eligibility_stated),
                 grad_year_min=raw.grad_year_min,
                 grad_year_max=raw.grad_year_max,
+                url=getattr(raw, "url", None),
             )
         )
     return hits

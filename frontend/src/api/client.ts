@@ -7,6 +7,10 @@ export type SamplesResponse = components['schemas']['SamplesResponse'];
 export type RequirementRow = components['schemas']['RequirementRow'];
 export type HighlightItem = components['schemas']['HighlightItem'];
 export type SearchHitOut = components['schemas']['SearchHitOut'];
+export type CompareHitOut = components['schemas']['CompareHitOut'];
+export type CompareResponse = components['schemas']['CompareResponse'];
+export type FacetsResponse = components['schemas']['FacetsResponse'];
+export type CityFacet = components['schemas']['CityFacet'];
 
 export interface SkillEvidencePayload {
   required_evidenced?: number;
@@ -32,7 +36,12 @@ export async function apiClient<T>(
   endpoint: string,
   options?: RequestInit
 ): Promise<T> {
-  const url = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const base =
+    typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
+      ? window.location.origin
+      : '';
+  const path = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const url = endpoint.startsWith('http') ? endpoint : `${base}${path}`;
   const response = await fetch(url, {
     ...options,
     headers: {
@@ -63,4 +72,34 @@ export async function submitFitCheck(payload: FitRequest): Promise<FitCheckRespo
     method: 'POST',
     body: JSON.stringify(payload),
   });
+}
+
+export async function fetchFacets(): Promise<FacetsResponse> {
+  return apiClient<FacetsResponse>('/api/facets');
+}
+
+export interface CompareQueryParams {
+  q?: string;
+  city?: string;
+  remote?: boolean | null;
+  include_remote?: boolean;
+}
+
+export async function fetchCompareJobs(params: CompareQueryParams): Promise<CompareResponse> {
+  const sp = new URLSearchParams();
+  if (params.q && params.q.trim()) {
+    sp.set('q', params.q.trim());
+  }
+  if (params.city && params.city.trim()) {
+    sp.set('city', params.city.trim());
+  }
+  if (params.remote !== undefined && params.remote !== null) {
+    sp.set('remote', String(params.remote));
+  }
+  if (params.include_remote) {
+    sp.set('include_remote', 'true');
+  }
+
+  const qs = sp.toString();
+  return apiClient<CompareResponse>(`/api/jobs/compare${qs ? `?${qs}` : ''}`);
 }

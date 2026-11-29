@@ -33,6 +33,7 @@ class SearchHitOut(BaseModel):
     score: float
     rank: int
     eligibility_stated: bool
+    url: str | None = None
 
 
 class JobListResponse(BaseModel):
@@ -141,6 +142,7 @@ def list_or_search_jobs(
                 score=h.score,
                 rank=start + i + 1 if sort != "relevance" else h.rank,
                 eligibility_stated=h.eligibility_stated,
+                url=h.url,
             )
             for i, h in enumerate(paginated_hits)
         ]
@@ -179,6 +181,7 @@ def list_or_search_jobs(
             SELECT
                 j.id AS job_id,
                 j.title,
+                j.url,
                 c.name AS company,
                 jf.city,
                 jf.is_remote,
@@ -208,6 +211,7 @@ def list_or_search_jobs(
                 score=1.0,
                 rank=offset + i + 1,
                 eligibility_stated=bool(r.eligibility_stated),
+                url=r.url,
             )
             for i, r in enumerate(rows)
         ]
@@ -258,6 +262,7 @@ def compare_search_modes(
             rank=hit.rank,
             eligibility_stated=hit.eligibility_stated,
             violates=compute_violations(hit, filters),
+            url=hit.url,
         )
 
     return CompareResponse(
