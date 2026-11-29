@@ -17,6 +17,16 @@ export type MethodologyOut = components['schemas']['MethodologyOut'];
 export type JobListResponse = components['schemas']['JobListResponse'];
 export type SavedJobOut = components['schemas']['SavedJobOut'];
 export type SavedActionResponse = components['schemas']['SavedActionResponse'];
+export type ChatRequest = components['schemas']['ChatRequest'];
+export type ChatResponse = components['schemas']['ChatResponse'];
+export type StepOut = components['schemas']['StepOut'];
+export type ReplyOut = components['schemas']['ReplyOut'];
+export interface ChatPreferencesResponse {
+  preferences: Record<string, unknown>;
+}
+export type IndexStatusOut = components['schemas']['IndexStatusOut'];
+export type IngestRunOut = components['schemas']['IngestRunOut'];
+export type IndexTotals = components['schemas']['IndexTotals'];
 
 export interface VerifiedEvidenceItem {
   quote: string;
@@ -201,4 +211,32 @@ export async function saveJob(jobId: number): Promise<SavedActionResponse> {
 
 export async function unsaveJob(jobId: number): Promise<SavedActionResponse> {
   return apiClient<SavedActionResponse>(`/api/saved/${jobId}`, { method: 'DELETE' });
+}
+
+export async function sendChatMessage(
+  message: string,
+  resumeText?: string
+): Promise<ChatResponse> {
+  const payload: ChatRequest = {
+    message,
+    resume_text: resumeText && resumeText.trim() ? resumeText : undefined,
+  };
+  return apiClient<ChatResponse>('/api/chat', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchChatPreferences(): Promise<ChatPreferencesResponse> {
+  return apiClient<ChatPreferencesResponse>('/api/chat/preferences');
+}
+
+export async function deleteChatPreference(key: string): Promise<ChatPreferencesResponse> {
+  return apiClient<ChatPreferencesResponse>(`/api/chat/preferences/${encodeURIComponent(key)}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function fetchIndexStatus(): Promise<IndexStatusOut> {
+  return apiClient<IndexStatusOut>('/api/index/status');
 }

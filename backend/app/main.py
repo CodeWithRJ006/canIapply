@@ -17,6 +17,7 @@ from starlette.responses import JSONResponse, Response
 from app.api.chat import router as chat_router
 from app.api.evals import router as evals_router
 from app.api.fit import router as fit_router
+from app.api.index import router as index_router
 from app.api.jobs import router as jobs_router
 from app.api.saved import router as saved_router
 from app.config import settings
@@ -207,5 +208,6 @@ api_router.include_router(saved_router)
 api_router.include_router(chat_router)
 api_router.include_router(fit_router)
 api_router.include_router(evals_router)
+api_router.include_router(index_router)
 
 app.include_router(api_router)

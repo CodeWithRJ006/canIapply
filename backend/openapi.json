@@ -994,6 +994,27 @@
           }
         }
       }
+    },
+    "/api/index/status": {
+      "get": {
+        "tags": [
+          "index"
+        ],
+        "summary": "Get Index Status",
+        "operationId": "get_index_status_api_index_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IndexStatusOut"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1566,6 +1587,113 @@
           "type"
         ],
         "title": "HighlightItem"
+      },
+      "IndexStatusOut": {
+        "properties": {
+          "totals": {
+            "$ref": "#/components/schemas/IndexTotals"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/IngestRunOut"
+            },
+            "type": "array",
+            "title": "Runs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "totals",
+          "runs"
+        ],
+        "title": "IndexStatusOut"
+      },
+      "IndexTotals": {
+        "properties": {
+          "open_jobs": {
+            "type": "integer",
+            "title": "Open Jobs"
+          },
+          "with_facts": {
+            "type": "integer",
+            "title": "With Facts"
+          },
+          "with_embeddings": {
+            "type": "integer",
+            "title": "With Embeddings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "open_jobs",
+          "with_facts",
+          "with_embeddings"
+        ],
+        "title": "IndexTotals"
+      },
+      "IngestRunOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "started_at": {
+            "type": "string",
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "companies_ok": {
+            "type": "integer",
+            "title": "Companies Ok"
+          },
+          "companies_failed": {
+            "type": "integer",
+            "title": "Companies Failed"
+          },
+          "jobs_new": {
+            "type": "integer",
+            "title": "Jobs New"
+          },
+          "jobs_updated": {
+            "type": "integer",
+            "title": "Jobs Updated"
+          },
+          "jobs_expired": {
+            "type": "integer",
+            "title": "Jobs Expired"
+          },
+          "errors": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "started_at",
+          "finished_at",
+          "companies_ok",
+          "companies_failed",
+          "jobs_new",
+          "jobs_updated",
+          "jobs_expired"
+        ],
+        "title": "IngestRunOut"
       },
       "JobListResponse": {
         "properties": {
