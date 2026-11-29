@@ -73,6 +73,21 @@ export const CompareHitCard: React.FC<{ hit: CompareHitOut }> = ({ hit }) => {
         )}
       </div>
 
+      {/* Constraint Violation Tags */}
+      {hasViolations && (
+        <div className="flex flex-wrap gap-1 mt-0.5" data-testid="hit-violations">
+          {hit.violates.map((v) => (
+            <span
+              key={v}
+              data-testid="violation-tag"
+              className="border border-bad text-bad bg-bad/5 text-[10px] font-mono px-1.5 py-0.5 rounded-[2px] font-semibold"
+            >
+              {v}
+            </span>
+          ))}
+        </div>
+      )}
+
       {/* Eligibility Not Stated Tag */}
       {!hit.eligibility_stated && (
         <div className="pt-0.5">
@@ -439,6 +454,23 @@ export const JobsPage: React.FC = () => {
           })}
         </div>
       )}
+
+      {/* Mandatory Broadsheet Caption */}
+      <footer
+        data-testid="compare-caption"
+        className="border border-rule rounded-[4px] bg-surface p-4 text-xs font-mono text-muted flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      >
+        <p className="leading-relaxed">
+          Violations are judged from extracted job facts here; the Evals page reports results
+          against independently verified labels.
+        </p>
+        <a
+          href="/evals"
+          className="text-accent hover:underline shrink-0 font-sans font-medium text-xs inline-flex items-center gap-1"
+        >
+          View Evals →
+        </a>
+      </footer>
     </main>
   );
 };
