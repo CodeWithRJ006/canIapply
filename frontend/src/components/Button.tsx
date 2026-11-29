@@ -27,7 +27,7 @@ export const Button: React.FC<ButtonProps> = ({
 
   const variantClasses = {
     primary:
-      'bg-accent text-white border border-accent hover:bg-accent/90 active:bg-accent/80 font-medium',
+      'bg-accent text-white dark:text-[#111214] border border-accent hover:bg-accent/90 active:bg-accent/80 font-medium',
     secondary:
       'bg-surface text-ink border border-rule hover:border-muted hover:bg-bg active:bg-surface font-normal',
     tertiary:
