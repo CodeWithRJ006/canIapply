@@ -2,6 +2,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -11,12 +12,32 @@ from app.models import EvalRun
 router = APIRouter(prefix="/evals", tags=["evals"])
 
 
+class EvalRunOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    suite: str
+    config: dict[str, Any]
+    metrics: dict[str, Any]
+    dataset_snapshot: dict[str, Any]
+    git_sha: str
+    created_at: str | None
+
+
+class EvalRunDetailOut(EvalRunOut):
+    details: Any | None = None
+
+
+class MethodologyOut(BaseModel):
+    content: str
+
+
 def get_methodology_path() -> Path:
     repo_root = Path(__file__).resolve().parent.parent.parent.parent
     return repo_root / "evals" / "METHODOLOGY.md"
 
 
-@router.get("/runs")
+@router.get("/runs", response_model=list[EvalRunOut])
 def list_eval_runs(
     suite: str | None = None,
     db: Session = Depends(get_db),
@@ -40,7 +61,7 @@ def list_eval_runs(
     ]
 
 
-@router.get("/runs/{id}")
+@router.get("/runs/{id}", response_model=EvalRunDetailOut)
 def get_eval_run(
     id: int,
     db: Session = Depends(get_db),
@@ -61,7 +82,7 @@ def get_eval_run(
     }
 
 
-@router.get("/methodology")
+@router.get("/methodology", response_model=MethodologyOut)
 def get_methodology() -> dict[str, Any]:
     path = get_methodology_path()
     content = ""

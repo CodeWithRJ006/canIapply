@@ -270,6 +270,54 @@ export interface components {
             /** Count */
             count: number;
         };
+        /** EvalRunDetailOut */
+        EvalRunDetailOut: {
+            /** Id */
+            id: number;
+            /** Suite */
+            suite: string;
+            /** Config */
+            config: {
+                [key: string]: unknown;
+            };
+            /** Metrics */
+            metrics: {
+                [key: string]: unknown;
+            };
+            /** Dataset Snapshot */
+            dataset_snapshot: {
+                [key: string]: unknown;
+            };
+            /** Git Sha */
+            git_sha: string;
+            /** Created At */
+            created_at: string | null;
+            /** Details */
+            details?: unknown | null;
+        };
+        /** EvalRunOut */
+        EvalRunOut: {
+            /** Id */
+            id: number;
+            /** Suite */
+            suite: string;
+            /** Config */
+            config: {
+                [key: string]: unknown;
+            };
+            /** Metrics */
+            metrics: {
+                [key: string]: unknown;
+            };
+            /** Dataset Snapshot */
+            dataset_snapshot: {
+                [key: string]: unknown;
+            };
+            /** Git Sha */
+            git_sha: string;
+            /** Created At */
+            created_at: string | null;
+        };
         /** FacetsResponse */
         FacetsResponse: {
             /** Cities */
@@ -342,6 +390,11 @@ export interface components {
             page_size: number;
             /** Hits */
             hits: components["schemas"]["SearchHitOut"][];
+        };
+        /** MethodologyOut */
+        MethodologyOut: {
+            /** Content */
+            content: string;
         };
         /** RequirementRow */
         RequirementRow: {
@@ -703,9 +756,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["EvalRunOut"][];
                 };
             };
             /** @description Validation Error */
@@ -736,9 +787,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["EvalRunDetailOut"];
                 };
             };
             /** @description Validation Error */
@@ -767,9 +816,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["MethodologyOut"];
                 };
             };
         };

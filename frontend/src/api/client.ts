@@ -11,6 +11,9 @@ export type CompareHitOut = components['schemas']['CompareHitOut'];
 export type CompareResponse = components['schemas']['CompareResponse'];
 export type FacetsResponse = components['schemas']['FacetsResponse'];
 export type CityFacet = components['schemas']['CityFacet'];
+export type EvalRunOut = components['schemas']['EvalRunOut'];
+export type EvalRunDetailOut = components['schemas']['EvalRunDetailOut'];
+export type MethodologyOut = components['schemas']['MethodologyOut'];
 
 export interface SkillEvidencePayload {
   required_evidenced?: number;
@@ -102,4 +105,17 @@ export async function fetchCompareJobs(params: CompareQueryParams): Promise<Comp
 
   const qs = sp.toString();
   return apiClient<CompareResponse>(`/api/jobs/compare${qs ? `?${qs}` : ''}`);
+}
+
+export async function fetchEvalRuns(suite?: string): Promise<EvalRunOut[]> {
+  const qs = suite ? `?suite=${encodeURIComponent(suite)}` : '';
+  return apiClient<EvalRunOut[]>(`/api/evals/runs${qs}`);
+}
+
+export async function fetchEvalRun(id: number): Promise<EvalRunDetailOut> {
+  return apiClient<EvalRunDetailOut>(`/api/evals/runs/${id}`);
+}
+
+export async function fetchMethodology(): Promise<MethodologyOut> {
+  return apiClient<MethodologyOut>('/api/evals/methodology');
 }
