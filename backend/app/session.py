@@ -45,6 +45,7 @@ def get_session(
             httponly=True,
             samesite="lax",
             secure=is_secure,
+            path="/",
         )
 
     return session_obj

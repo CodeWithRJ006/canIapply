@@ -14,6 +14,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
+from app.api.chat import router as chat_router
 from app.api.evals import router as evals_router
 from app.api.fit import router as fit_router
 from app.api.jobs import router as jobs_router
@@ -203,6 +204,7 @@ def health(db: Session = Depends(get_db)) -> Any:
 
 api_router.include_router(jobs_router)
 api_router.include_router(saved_router)
+api_router.include_router(chat_router)
 api_router.include_router(fit_router)
 api_router.include_router(evals_router)
 
