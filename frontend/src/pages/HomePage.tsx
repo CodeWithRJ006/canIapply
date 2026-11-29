@@ -91,8 +91,13 @@ export const HomePage: React.FC = () => {
     } catch (err) {
       const apiErr = err as ApiError;
       let detailMsg = apiErr?.message || 'Failed to complete fit check evaluation.';
-      if (apiErr?.data && typeof apiErr.data === 'object' && 'detail' in apiErr.data) {
-        detailMsg = String((apiErr.data as { detail: unknown }).detail);
+      if (apiErr?.data && typeof apiErr.data === 'object') {
+        const d = apiErr.data as Record<string, unknown>;
+        if (d.error && typeof d.error === 'object' && 'message' in (d.error as Record<string, unknown>)) {
+          detailMsg = String((d.error as Record<string, unknown>).message);
+        } else if ('detail' in d) {
+          detailMsg = String(d.detail);
+        }
       } else if (typeof apiErr?.data === 'string' && apiErr.data) {
         detailMsg = apiErr.data;
       }

@@ -18,6 +18,7 @@ from app.fit.summary import generate_safe_summary
 from app.llm.client import get_llm
 from app.models import FitCheck, Job, JobFacts
 from app.models import Session as SessionModel
+from app.rate_limit import rate_limit_fit
 from app.search import SearchFilters, search
 from app.session import get_session
 
@@ -82,7 +83,7 @@ class FitRequest(BaseModel):
     resume_text: str = Field(..., min_length=1)
 
 
-@router.post("/fit", response_model=FitCheckResponse)
+@router.post("/fit", response_model=FitCheckResponse, dependencies=[Depends(rate_limit_fit)])
 def run_fit_check(
     req: FitRequest,
     session: SessionModel = Depends(get_session),
