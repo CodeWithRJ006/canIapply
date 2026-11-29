@@ -131,6 +131,7 @@ export const JobsPage: React.FC = () => {
   const tabParam = searchParams.get('tab');
   const isExplorer =
     tabParam === 'explorer' ||
+    searchParams.get('view') === 'explorer' ||
     searchParams.has('mode') ||
     searchParams.has('page') ||
     searchParams.has('type') ||
@@ -732,7 +733,7 @@ export const JobsPage: React.FC = () => {
           onClick={() => handleTabChange('explorer')}
           className={`px-3 py-1.5 text-xs font-mono font-medium rounded-[3px] border transition-colors ${
             activeTab === 'explorer'
-              ? 'bg-accent text-white border-accent'
+              ? 'bg-accent text-white dark:text-[#111214] border-accent'
               : 'bg-surface text-ink hover:bg-bg border-rule'
           }`}
         >
@@ -746,7 +747,7 @@ export const JobsPage: React.FC = () => {
           onClick={() => handleTabChange('compare')}
           className={`px-3 py-1.5 text-xs font-mono font-medium rounded-[3px] border transition-colors ${
             activeTab === 'compare'
-              ? 'bg-accent text-white border-accent'
+              ? 'bg-accent text-white dark:text-[#111214] border-accent'
               : 'bg-surface text-ink hover:bg-bg border-rule'
           }`}
         >
@@ -760,7 +761,7 @@ export const JobsPage: React.FC = () => {
           onClick={() => handleTabChange('saved')}
           className={`px-3 py-1.5 text-xs font-mono font-medium rounded-[3px] border transition-colors inline-flex items-center gap-1.5 ${
             activeTab === 'saved'
-              ? 'bg-accent text-white border-accent'
+              ? 'bg-accent text-white dark:text-[#111214] border-accent'
               : 'bg-surface text-ink hover:bg-bg border-rule'
           }`}
         >
@@ -834,7 +835,7 @@ export const JobsPage: React.FC = () => {
                     }
                     className={`text-left text-xs font-mono px-2 py-1.5 rounded-[2px] transition-colors ${
                       modeParam === m.key
-                        ? 'bg-accent text-white font-medium'
+                        ? 'bg-accent text-white dark:text-[#111214] font-medium'
                         : 'text-muted hover:text-ink hover:bg-surface'
                     }`}
                   >
