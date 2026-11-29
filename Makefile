@@ -1,4 +1,4 @@
-.PHONY: up down logs migrate test check fmt gen-api ingest embed extract eval
+.PHONY: up down logs migrate test check fmt gen-api ingest embed extract eval seed e2e
 
 up:
 	docker compose up -d
@@ -45,3 +45,13 @@ fmt:
 gen-api:
 	cd backend && uv run python -c "import json; from app.main import app; open('openapi.json', 'w').write(json.dumps(app.openapi()))"
 	cd frontend && npm run gen:api
+
+seed:
+	cd backend && uv run python -m app.cli seed --fixture e2e
+
+e2e:
+	docker compose -f docker-compose.e2e.yml up -d --build
+	cd backend && uv run alembic upgrade head
+	cd backend && uv run python -m app.cli seed --fixture e2e
+	-cd frontend && npx playwright test
+	docker compose -f docker-compose.e2e.yml down
