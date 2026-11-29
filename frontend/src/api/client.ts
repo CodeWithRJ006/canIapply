@@ -1,3 +1,22 @@
+import type { components } from './schema';
+
+export type Schemas = components['schemas'];
+export type FitCheckResponse = components['schemas']['FitCheckResponse'];
+export type FitRequest = components['schemas']['FitRequest'];
+export type SamplesResponse = components['schemas']['SamplesResponse'];
+export type RequirementRow = components['schemas']['RequirementRow'];
+export type HighlightItem = components['schemas']['HighlightItem'];
+export type SearchHitOut = components['schemas']['SearchHitOut'];
+
+export interface SkillEvidencePayload {
+  required_evidenced?: number;
+  required_total?: number;
+  preferred_evidenced?: number;
+  preferred_total?: number;
+  evidenced_skills?: string[];
+  not_evidenced_skills?: string[];
+}
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -33,4 +52,15 @@ export async function apiClient<T>(
   }
 
   return response.json() as Promise<T>;
+}
+
+export async function fetchSamples(): Promise<SamplesResponse> {
+  return apiClient<SamplesResponse>('/api/samples');
+}
+
+export async function submitFitCheck(payload: FitRequest): Promise<FitCheckResponse> {
+  return apiClient<FitCheckResponse>('/api/fit', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 }

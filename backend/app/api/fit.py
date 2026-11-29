@@ -24,6 +24,58 @@ from app.session import get_session
 router = APIRouter(tags=["fit"])
 
 
+class SamplesResponse(BaseModel):
+    posting: str
+    resume: str
+    sample_posting: str
+    sample_resume: str
+
+
+SAMPLE_POSTING = """Role: Senior Backend Engineer
+Company: TechFlow Systems
+Location: Bengaluru, India (Hybrid)
+Employment Type: Full-Time
+
+Requirements:
+- Bachelor of Science or Technology in Computer Science or related field required.
+- Minimum 4+ years of professional backend development experience.
+- Strong proficiency in Python, PostgreSQL, and RESTful API architecture.
+- Demonstrated experience in building high-throughput distributed systems.
+- Must be located in Bengaluru, India or willing to relocate.
+- Preferred: Experience with Redis, Docker, and Kubernetes deployment workflows.
+"""
+
+SAMPLE_RESUME = """Candidate: Fictional Candidate (Alice Chen)
+Location: Bengaluru, India
+Education: Bachelor of Technology in Computer Science, graduated 2019.
+
+Professional Summary:
+Backend Software Engineer with 5 years experience architecting distributed services
+in Python and PostgreSQL.
+
+Experience:
+- Senior Backend Developer at DataWave Technologies (2021 - Present), Bengaluru.
+  * Designed and maintained RESTful microservices processing 10k req/s using FastAPI.
+  * Reduced database query latency by 40% using PostgreSQL connection pooling and Redis.
+  * Mentored junior engineers and maintained CI/CD pipelines in Docker and GitHub Actions.
+
+- Software Engineer at NexaCorp (2019 - 2021), Bengaluru.
+  * Developed core Python ETL pipelines and transactional database models.
+"""
+
+
+@router.get("/samples", response_model=SamplesResponse)
+def get_sample_inputs() -> SamplesResponse:
+    p = SAMPLE_POSTING.strip()
+    r = SAMPLE_RESUME.strip()
+    return SamplesResponse(
+        posting=p,
+        resume=r,
+        sample_posting=p,
+        sample_resume=r,
+    )
+
+
 class FitRequest(BaseModel):
     posting_text: str | None = None
     job_id: int | None = None

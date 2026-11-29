@@ -43,4 +43,5 @@ fmt:
 	cd frontend && npx prettier --write "src/**/*.{ts,tsx,css,html}"
 
 gen-api:
-	@echo "gen-api: placeholder for openapi schema generation"
+	cd backend && uv run python -c "import json; from app.main import app; open('openapi.json', 'w').write(json.dumps(app.openapi()))"
+	cd frontend && npm run gen:api
