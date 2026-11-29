@@ -186,7 +186,7 @@ class GeminiClient(LLMClient):
         # Format messages for Gemini contents
         contents: list[types.Content] = []
         for m in messages:
-            role = "user" if m.role == "user" else "model"
+            role = "model" if m.role == "assistant" else "user"
             contents.append(
                 types.Content(
                     role=role,

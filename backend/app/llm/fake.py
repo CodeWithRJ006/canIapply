@@ -1,3 +1,4 @@
+import json
 from collections.abc import Callable
 from typing import Any, TypeVar
 
@@ -121,8 +122,20 @@ class FakeLLM(LLMClient):
         matched = self._get_registered_response(prompt_version, last_content)
         if isinstance(matched, ChatTurn):
             return matched
+        elif isinstance(matched, ToolCall):
+            return ChatTurn(tool_calls=[matched], usage=Usage(input_tokens=10, output_tokens=10))
         elif isinstance(matched, list) and all(isinstance(tc, ToolCall) for tc in matched):
             return ChatTurn(tool_calls=matched, usage=Usage(input_tokens=10, output_tokens=10))
+        elif isinstance(matched, str):
+            return ChatTurn(
+                text=matched, tool_calls=[], usage=Usage(input_tokens=10, output_tokens=10)
+            )
+        elif isinstance(matched, dict):
+            return ChatTurn(
+                text=json.dumps(matched),
+                tool_calls=[],
+                usage=Usage(input_tokens=10, output_tokens=10),
+            )
 
         return ChatTurn(
             text="Default fake chat turn",
