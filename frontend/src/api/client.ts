@@ -14,6 +14,43 @@ export type CityFacet = components['schemas']['CityFacet'];
 export type EvalRunOut = components['schemas']['EvalRunOut'];
 export type EvalRunDetailOut = components['schemas']['EvalRunDetailOut'];
 export type MethodologyOut = components['schemas']['MethodologyOut'];
+export type JobListResponse = components['schemas']['JobListResponse'];
+export type SavedJobOut = components['schemas']['SavedJobOut'];
+export type SavedActionResponse = components['schemas']['SavedActionResponse'];
+
+export interface VerifiedEvidenceItem {
+  quote: string;
+  start: number;
+  end: number;
+  source: 'description' | 'location_raw' | null;
+  verified: boolean;
+}
+
+export interface JobFactsOut {
+  city: string | null;
+  country: string | null;
+  is_remote: boolean | null;
+  employment_type: string;
+  grad_year_min: number | null;
+  grad_year_max: number | null;
+  degree_requirements: string[];
+  stipend_text: string | null;
+  confidence: Record<string, number>;
+  evidence_failures: Record<string, unknown>;
+}
+
+export interface JobDetailOut {
+  id: number;
+  title: string;
+  company: string;
+  location_raw: string | null;
+  url: string | null;
+  description_text: string | null;
+  posted_at: string | null;
+  status: string;
+  facts: JobFactsOut | null;
+  evidence: Record<string, VerifiedEvidenceItem>;
+}
 
 export interface SkillEvidencePayload {
   required_evidenced?: number;
@@ -118,4 +155,50 @@ export async function fetchEvalRun(id: number): Promise<EvalRunDetailOut> {
 
 export async function fetchMethodology(): Promise<MethodologyOut> {
   return apiClient<MethodologyOut>('/api/evals/methodology');
+}
+
+export interface ExplorerQueryParams {
+  q?: string;
+  mode?: 'keyword' | 'vector' | 'hybrid' | 'hybrid_filtered';
+  city?: string;
+  remote?: boolean | null;
+  include_remote?: boolean;
+  type?: 'internship' | 'full_time' | 'contract' | 'unknown';
+  grad_year?: number | null;
+  page?: number;
+  page_size?: number;
+  sort?: 'relevance' | 'posted_desc' | 'posted_asc';
+}
+
+export async function fetchJobs(params: ExplorerQueryParams): Promise<JobListResponse> {
+  const sp = new URLSearchParams();
+  if (params.q && params.q.trim()) sp.set('q', params.q.trim());
+  if (params.mode) sp.set('mode', params.mode);
+  if (params.city && params.city.trim()) sp.set('city', params.city.trim());
+  if (params.remote !== undefined && params.remote !== null) sp.set('remote', String(params.remote));
+  if (params.include_remote) sp.set('include_remote', 'true');
+  if (params.type) sp.set('type', params.type);
+  if (params.grad_year !== undefined && params.grad_year !== null) sp.set('grad_year', String(params.grad_year));
+  if (params.page) sp.set('page', String(params.page));
+  if (params.page_size) sp.set('page_size', String(params.page_size));
+  if (params.sort) sp.set('sort', params.sort);
+
+  const qs = sp.toString();
+  return apiClient<JobListResponse>(`/api/jobs${qs ? `?${qs}` : ''}`);
+}
+
+export async function fetchJobDetails(id: number): Promise<JobDetailOut> {
+  return apiClient<JobDetailOut>(`/api/jobs/${id}`);
+}
+
+export async function fetchSavedJobs(): Promise<SavedJobOut[]> {
+  return apiClient<SavedJobOut[]>('/api/saved');
+}
+
+export async function saveJob(jobId: number): Promise<SavedActionResponse> {
+  return apiClient<SavedActionResponse>(`/api/saved/${jobId}`, { method: 'POST' });
+}
+
+export async function unsaveJob(jobId: number): Promise<SavedActionResponse> {
+  return apiClient<SavedActionResponse>(`/api/saved/${jobId}`, { method: 'DELETE' });
 }

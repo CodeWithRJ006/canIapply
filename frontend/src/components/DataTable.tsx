@@ -13,6 +13,7 @@ export interface DataTableProps<TData> {
   columns: ColumnDef<TData, unknown>[];
   className?: string;
   emptyMessage?: string;
+  onRowClick?: (row: TData) => void;
   'data-testid'?: string;
 }
 
@@ -21,6 +22,7 @@ export function DataTable<TData>({
   columns,
   className = '',
   emptyMessage = 'No items found.',
+  onRowClick,
   'data-testid': testId = 'data-table',
 }: DataTableProps<TData>): React.ReactElement {
   const [sorting, setSorting] = React.useState<SortingState>([]);
@@ -84,7 +86,21 @@ export function DataTable<TData>({
         <tbody className="divide-y divide-rule font-sans">
           {table.getRowModel().rows.length > 0 ? (
             table.getRowModel().rows.map((row) => (
-              <tr key={row.id} data-testid="table-row" className="hover:bg-bg/40 transition-colors">
+              <tr
+                key={row.id}
+                data-testid="table-row"
+                tabIndex={onRowClick ? 0 : undefined}
+                onClick={() => onRowClick?.(row.original)}
+                onKeyDown={(e) => {
+                  if (onRowClick && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    onRowClick(row.original);
+                  }
+                }}
+                className={`hover:bg-bg/40 transition-colors ${
+                  onRowClick ? 'cursor-pointer focus-visible:outline-none focus-visible:bg-bg/60' : ''
+                }`}
+              >
                 {row.getVisibleCells().map((cell) => (
                   <td key={cell.id} className="py-2.5 px-3 align-middle text-ink">
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
