@@ -15,11 +15,11 @@ import {
   type FitCheckResponse,
   type ApiError,
 } from '../api/client';
+import { useResume } from '../context/ResumeContext';
 import type { ColumnDef } from '@tanstack/react-table';
 
 export const HomePage: React.FC = () => {
-  const [postingText, setPostingText] = useState('');
-  const [resumeText, setResumeText] = useState('');
+  const { postingText, setPostingText, resumeText, setResumeText } = useResume();
   const [isLoading, setIsLoading] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [error, setError] = useState<{ message: string; status?: number } | null>(null);
