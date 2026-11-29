@@ -59,14 +59,22 @@ def parse_agent_reply(text: str | None) -> AgentReply:
                         valid_ids.append(int(item))
                     except (ValueError, TypeError):
                         pass
+            msg_str = str(data.get("message", ""))
+            if not valid_ids:
+                import re
+
+                valid_ids = [int(n) for n in re.findall(r"#(\d+)", msg_str)]
             return AgentReply(
-                message=str(data.get("message", "")),
+                message=msg_str,
                 cited_job_ids=valid_ids,
             )
     except Exception:
         pass
 
-    return AgentReply(message=text, cited_job_ids=[])
+    import re
+
+    regex_ids = [int(n) for n in re.findall(r"#(\d+)", text)]
+    return AgentReply(message=text, cited_job_ids=regex_ids)
 
 
 def run_agent_loop(

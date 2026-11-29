@@ -247,8 +247,16 @@ export const EvalsPage: React.FC = () => {
     constraintMetrics.ground_truth_provenance?.n_verified ?? 0;
 
   // Stat 2: City extraction accuracy
-  const cityAccuracy = extractionMetrics.accuracy_city ?? 0;
-  const nExtractionLabeled = extractionMetrics.n_labeled ?? 0;
+  const cityAccuracy =
+    extractionMetrics.accuracy_city ??
+    (extractionMetrics as unknown as { fields?: { city?: { accuracy?: number } } })
+      .fields?.city?.accuracy ??
+    0;
+  const nExtractionLabeled =
+    extractionMetrics.n_labeled ??
+    (extractionMetrics as unknown as { fields?: { city?: { n?: number } } })
+      .fields?.city?.n ??
+    0;
 
   // Stat 3: Judge-human agreement (kappa)
   const judgeKappa = relevanceMetrics.judge_agreement?.cohen_kappa ?? 0;
@@ -695,7 +703,7 @@ export const EvalsPage: React.FC = () => {
             <RunDetailsBlock suite="constraint_flip" run={selectedConstraintRun} />
 
             {/* Chart */}
-            <div className="h-64 w-full" aria-label="Violation@10 by mode bar chart">
+            <div role="img" className="h-64 w-full" aria-label="Violation@10 by mode bar chart">
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart
                   data={violationChartData}
@@ -807,6 +815,7 @@ export const EvalsPage: React.FC = () => {
 
             {/* Chart */}
             <div
+              role="img"
               className="h-64 w-full"
               aria-label="nDCG@10 and recall@10 by mode grouped bar chart"
             >
@@ -931,7 +940,7 @@ export const EvalsPage: React.FC = () => {
             <RunDetailsBlock suite="extraction" run={selectedExtractionRun} />
 
             {/* Chart */}
-            <div className="h-64 w-full" aria-label="Extraction accuracy by field bar chart">
+            <div role="img" className="h-64 w-full" aria-label="Extraction accuracy by field bar chart">
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart
                   data={extractionChartData}

@@ -125,6 +125,14 @@ def get_chat_history(
     ]
 
 
+@router.get("/preferences", response_model=PreferencesResponse)
+def get_preferences(
+    session: SessionModel = Depends(get_session),
+) -> PreferencesResponse:
+    """Returns stored remembered preferences for the current session."""
+    return PreferencesResponse(ok=True, preferences=session.preferences or {})
+
+
 @router.delete("/preferences/{key}", response_model=PreferencesResponse)
 def delete_preference(
     key: str,
