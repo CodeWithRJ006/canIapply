@@ -1,4 +1,5 @@
 import math
+
 import pytest
 
 from app.evals.metrics import (
@@ -70,8 +71,7 @@ def test_ndcg_at_k() -> None:
 
     # Explicit ideal_grades
     assert (
-        pytest.approx(ndcg_at_k([1, 2, 0], ideal_grades=[2, 1, 0], k=3), rel=1e-5)
-        == expected_ndcg
+        pytest.approx(ndcg_at_k([1, 2, 0], ideal_grades=[2, 1, 0], k=3), rel=1e-5) == expected_ndcg
     )
 
     # All zeros -> 0.0

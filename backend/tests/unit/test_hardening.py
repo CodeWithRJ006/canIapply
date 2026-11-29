@@ -14,7 +14,11 @@ def test_fit_rate_limiting_token_bucket() -> None:
 
     # Exhaust the 10 tokens with a dummy invalid request (e.g. empty json)
     for i in range(10):
-        resp = client.post("/api/fit", json={"resume_text": "short"}, headers={"X-Forwarded-For": "198.51.100.1"})
+        resp = client.post(
+            "/api/fit",
+            json={"resume_text": "short"},
+            headers={"X-Forwarded-For": "198.51.100.1"},
+        )
         # Should be 422 (validation failure), but allowed through rate limiter
         assert resp.status_code == 422, f"Expected 422 on request {i}, got {resp.status_code}"
 
@@ -67,7 +71,10 @@ def test_unhandled_exception_surfaced_as_500_without_stack_trace() -> None:
     valid_posting = "B" * 250
     client_safe = TestClient(app, raise_server_exceptions=False)
 
-    with patch("app.api.fit.extract_candidate_profile", side_effect=RuntimeError("Secret database password / trace")):
+    with patch(
+        "app.api.fit.extract_candidate_profile",
+        side_effect=RuntimeError("Secret database password / trace"),
+    ):
         resp = client_safe.post(
             "/api/fit",
             json={"posting_text": valid_posting, "resume_text": valid_resume},

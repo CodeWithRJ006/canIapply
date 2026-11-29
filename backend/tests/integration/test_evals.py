@@ -1,7 +1,6 @@
 import json
 import uuid
 from collections.abc import Generator
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -34,7 +33,7 @@ from app.fit.schema import (
 )
 from app.llm.fake import FakeLLM
 from app.main import app
-from app.models import CompanySource, EmploymentType, EvalRun
+from app.models import CompanySource, EmploymentType
 from tests.conftest import create_company, create_embedding, create_facts, create_job
 
 
@@ -62,7 +61,10 @@ def populated_eval_db(db_session: Session) -> Session:
             source_job_id=f"job_{i}_{uuid.uuid4().hex[:6]}",
             title=f"Software Engineer {i} in {c}",
             location_raw=f"{c}, Country",
-            description_text=f"Looking for Software Engineer {i} based in {c}. Full time role with Python and SQL.",
+            description_text=(
+                f"Looking for Software Engineer {i} based in {c}. "
+                "Full time role with Python and SQL."
+            ),
         )
         create_facts(
             db_session,
@@ -121,6 +123,7 @@ def test_relevance_eval_suite(populated_eval_db: Session) -> None:
         matcher=lambda p: "Generate" in p,
         response=IntentQueriesOut(queries=["Backend Python Developer", "Frontend React Engineer"]),
     )
+
     # Default batch judge grading: returns high relevance for first job, partial for others
     def judge_matcher(prompt: str) -> JudgeBatchOut:
         import re
@@ -157,7 +160,9 @@ def test_relevance_eval_suite(populated_eval_db: Session) -> None:
 
 def test_fit_eval_suite(populated_eval_db: Session) -> None:
     from sqlalchemy import text
+
     from app.db import SessionLocal
+
     with SessionLocal() as s:
         s.execute(text("DELETE FROM llm_cache"))
         s.commit()
@@ -193,7 +198,9 @@ def test_fit_eval_suite(populated_eval_db: Session) -> None:
                 break
         return CandidateProfileOut(
             city=CandidateFactStr(value=city, resume_quote=city) if city else CandidateFactStr(),
-            skills=[CandidateSkill(name="Python", resume_quote="Python")] if "Python" in resume_part else [],
+            skills=[CandidateSkill(name="Python", resume_quote="Python")]
+            if "Python" in resume_part
+            else [],
         )
 
     fake_llm.register(
@@ -230,7 +237,11 @@ def test_fit_eval_suite(populated_eval_db: Session) -> None:
                 city = c
                 break
         reqs = []
-        if city and "No specific location" not in posting_part and "location is flexible" not in posting_part:
+        if (
+            city
+            and "No specific location" not in posting_part
+            and "location is flexible" not in posting_part
+        ):
             reqs.append(
                 PostingRequirementItem(
                     type="location",
