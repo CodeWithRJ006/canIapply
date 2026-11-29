@@ -91,7 +91,29 @@ Full documentation and mathematical formulations are provided in [evals/METHODOL
 - Python 3.12 & [uv](https://github.com/astral-sh/uv)
 - Node.js 20+ & npm
 
-### Setup & Launch
+### Quick Start (Local Demo with Fake LLM)
+To spin up the database and seed it with 60 open jobs, extracted facts, dense embeddings, and evaluation runs without requiring any external API keys:
+```bash
+make up seed
+```
+Then launch the development servers:
+- **Backend API**:
+  ```bash
+  cd backend && uv run uvicorn app.main:app --reload --port 8000
+  ```
+- **Frontend Web**:
+  ```bash
+  cd frontend && npm run dev
+  ```
+- Access the web interface at `http://localhost:5173`.
+
+### End-to-End Testing
+To run the automated Playwright E2E and accessibility test suite:
+```bash
+make e2e
+```
+
+### Manual Setup & Ingestion
 
 1. **Clone the repository**:
    ```bash
