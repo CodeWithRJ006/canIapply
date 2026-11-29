@@ -1,0 +1,63 @@
+name: Daily Ingestion & Indexing Pipeline
+
+on:
+  schedule:
+    # Daily at 02:00 UTC
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  pipeline:
+    name: Ingest, Extract, Embed & Health Check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          version: "latest"
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --no-dev
+
+      - name: Run Database Migrations
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+        run: uv run alembic upgrade head
+
+      - name: Ingest Greenhouse and Lever Jobs
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+        run: uv run python -m app.cli ingest
+
+      - name: Extract Job Eligibility Facts (extract.v1)
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+          LLM_PROVIDER: gemini
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LLM_MODEL: gemini-2.5-flash
+          LLM_RPM: 10
+          LLM_DAILY_CAP: 500
+        run: uv run python -m app.cli extract
+
+      - name: Generate Dense Vector Embeddings (BAAI/bge-small-en-v1.5)
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+          EMBEDDER: fastembed
+        run: uv run python -m app.cli embed
+
+      - name: Production API Health Check
+        run: |
+          PROD_URL="${{ secrets.PROD_API_URL || 'https://caniapply-api.onrender.com' }}"
+          echo "Checking production health at ${PROD_URL}/api/health"
+          curl -fsS --retry 3 --retry-delay 5 "${PROD_URL}/api/health"
