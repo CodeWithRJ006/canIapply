@@ -1,5 +1,6 @@
 import json
 from collections.abc import Generator
+from typing import Any
 from unittest.mock import patch
 
 import pytest
@@ -276,7 +277,7 @@ def test_five_step_cap(client: TestClient, db_session: Session, fake_llm: FakeLL
     job1_id, _ = setup_sample_jobs(db_session)
 
     # 5 tool calls followed by final structured response
-    tool_sequence = [
+    tool_sequence: list[Any] = [
         ToolCall(id=f"c_{i}", name="get_job", arguments={"job_id": job1_id}) for i in range(5)
     ]
     final_reply = {"message": "Here is the summary after 5 steps.", "cited_job_ids": [job1_id]}

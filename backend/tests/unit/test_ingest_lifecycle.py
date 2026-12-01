@@ -119,7 +119,7 @@ def test_ingest_lifecycle_across_runs(db_session: Session) -> None:
 
     db_session.refresh(job2_db)
     assert job2_db.missed_runs == 2
-    assert job2_db.status == JobStatus.expired
+    assert job2_db.status.value == JobStatus.expired.value
 
 
 def test_failed_company_does_not_expire_jobs(db_session: Session) -> None:
