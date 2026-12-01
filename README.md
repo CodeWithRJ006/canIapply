@@ -2,7 +2,7 @@
 
 Paste a job posting and a resume to get a structured eligibility verdict, verified skill evidence, and fit backed by exact source quotes — plus open jobs from a live index of public Greenhouse and Lever postings.
 
-[![CI](https://github.com/bokin/canIapply/actions/workflows/ci.yml/badge.svg)](https://github.com/bokin/canIapply/actions/workflows/ci.yml)
+[![CI](https://github.com/CodeWithRJ006/canIapply/actions/workflows/ci.yml/badge.svg)](https://github.com/CodeWithRJ006/canIapply/actions/workflows/ci.yml)
 
 ---
 
@@ -117,7 +117,7 @@ make e2e
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/bokin/canIapply.git
+   git clone https://github.com/CodeWithRJ006/canIapply.git
    cd canIapply
    ```
 
@@ -157,11 +157,12 @@ The codebase enforces full typing, strict linting, zero warnings, and automated 
 
 | Layer | Framework / Tools | Test Count | Passing |
 | :--- | :--- | :--- | :--- |
-| **Backend** | pytest, pytest-asyncio, respx, FakeLLM, FakeEmbedder | 82 tests | 82 passed |
-| **Backend Lint/Types** | ruff, ruff format, mypy --strict (42 source files) | 0 errors | Clean |
-| **Frontend** | Vitest, React Testing Library, MSW | 42 tests | 42 passed |
+| **Backend** | pytest, pytest-asyncio, respx, FakeLLM, FakeEmbedder | 98 tests (1 live skipped) | 97 passed |
+| **Backend Lint/Types** | ruff, ruff format, mypy --strict (48 source files) | 0 errors | Clean |
+| **Frontend** | Vitest, React Testing Library, MSW | 59 tests (8 files) | 59 passed |
 | **Frontend Lint/Types**| ESLint, TypeScript strict (`tsc --noEmit`) | 0 errors | Clean |
-| **Total Test Suite** | Backend + Frontend | **124 tests** | **124 passed** |
+| **E2E & Accessibility** | Playwright, @axe-core/playwright | 21 tests | 21 passed |
+| **Total Test Suite** | Backend + Frontend + E2E | **178 tests (1 live skipped)** | **177 passed** |
 
 Run the complete verification suite locally with a single command:
 ```bash
