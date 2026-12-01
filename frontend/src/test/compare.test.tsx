@@ -168,17 +168,23 @@ describe('JobsPage Compare View', () => {
     // 1. City Select
     const citySelect = (await screen.findByTestId('compare-city-select')) as HTMLSelectElement;
     fireEvent.change(citySelect, { target: { value: 'Pune' } });
-    expect(currentSearch).toContain('city=Pune');
+    await waitFor(() => {
+      expect(currentSearch).toContain('city=Pune');
+    });
 
     // 2. Remote Toggle
     const remoteToggle = screen.getByTestId('compare-remote-toggle');
     fireEvent.click(remoteToggle);
-    expect(currentSearch).toContain('remote=true');
+    await waitFor(() => {
+      expect(currentSearch).toContain('remote=true');
+    });
 
     // 3. Include Remote Checkbox
     const includeRemoteCheckbox = screen.getByTestId('compare-include-remote-checkbox');
     fireEvent.click(includeRemoteCheckbox);
-    expect(currentSearch).toContain('include_remote=true');
+    await waitFor(() => {
+      expect(currentSearch).toContain('include_remote=true');
+    });
 
     // 4. Query Input (debounced 300ms)
     const queryInput = screen.getByTestId('compare-query-input');

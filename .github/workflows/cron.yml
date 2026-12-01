@@ -9,6 +9,7 @@ on:
 jobs:
   pipeline:
     name: Ingest, Extract, Embed & Health Check
+    if: ${{ secrets.PROD_DATABASE_URL != '' }}
     runs-on: ubuntu-latest
     defaults:
       run:
