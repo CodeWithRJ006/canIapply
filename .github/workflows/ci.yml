@@ -50,6 +50,11 @@ jobs:
       - name: Mypy Check
         run: uv run mypy --strict app
 
+      - name: Run Database Migrations
+        env:
+          DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/caniapply
+        run: uv run alembic upgrade head
+
       - name: Run Backend Tests
         env:
           DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/caniapply

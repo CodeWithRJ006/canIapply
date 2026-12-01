@@ -9,8 +9,9 @@ on:
 jobs:
   pipeline:
     name: Ingest, Extract, Embed & Health Check
-    if: ${{ secrets.PROD_DATABASE_URL != '' }}
     runs-on: ubuntu-latest
+    env:
+      PROD_DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
     defaults:
       run:
         working-directory: backend
@@ -32,16 +33,19 @@ jobs:
         run: uv sync --no-dev
 
       - name: Run Database Migrations
+        if: env.PROD_DATABASE_URL != ''
         env:
           DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
         run: uv run alembic upgrade head
 
       - name: Ingest Greenhouse and Lever Jobs
+        if: env.PROD_DATABASE_URL != ''
         env:
           DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
         run: uv run python -m app.cli ingest
 
       - name: Extract Job Eligibility Facts (extract.v1)
+        if: env.PROD_DATABASE_URL != ''
         env:
           DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
           LLM_PROVIDER: gemini
@@ -52,6 +56,7 @@ jobs:
         run: uv run python -m app.cli extract
 
       - name: Generate Dense Vector Embeddings (BAAI/bge-small-en-v1.5)
+        if: env.PROD_DATABASE_URL != ''
         env:
           DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
           EMBEDDER: fastembed
