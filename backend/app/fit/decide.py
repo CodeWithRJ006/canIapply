@@ -15,6 +15,7 @@ from app.fit.schema import (
 SKILL_ALIASES = {
     "js": "javascript",
     "ts": "typescript",
+    "golang": "go",
     "postgres": "postgresql",
     "postgresql": "postgresql",
     "k8s": "kubernetes",
@@ -34,13 +35,12 @@ def is_skill_evidenced(req_name: str, cand_skills: set[str]) -> bool:
     target = canonical_skill(req_name)
     if not target:
         return False
-    if target in cand_skills:
+    canon_cands = {canonical_skill(c) for c in cand_skills}
+    if target in canon_cands:
         return True
-    for c in cand_skills:
-        if target == c:
-            return True
-        # Match words or subterms
-        if len(target) >= 3 and (target in c or c in target):
+    pattern = re.compile(rf"(?<![\w\+\#]){re.escape(target)}(?![\w\+\#])")
+    for c in canon_cands:
+        if pattern.search(c):
             return True
     return False
 
@@ -97,17 +97,24 @@ def check_hard_requirement(
         return "unknown", your_val
 
     elif req_type == "remote":
-        # Check remote requirement
-        posting_remote = "true" in req.value.lower() or "remote" in req.value.lower()
+        val_lower = req.value.strip().lower()
+        if val_lower in ("not_stated", "not stated", "unknown", ""):
+            return "unknown", profile.city or "Unknown"
+        posting_remote = "true" in val_lower or "remote" in val_lower
         if posting_remote:
-            # Candidate is willing to work remotely or can work in city
             return "met", "Remote / Any"
-        else:
-            # In-office required
-            if profile.city is None:
-                return "unknown", "Unknown"
-            # If posting quote states a specific city, location check handles it
+        # In-office required
+        if profile.city is None:
+            return "unknown", "Unknown"
+        cand_norm = normalize_city_name(profile.city)
+        quote_lower = req.posting_quote.lower()
+        if cand_norm and cand_norm.lower() in quote_lower:
             return "met", profile.city
+        # Check if quote names a different city
+        for alias, canonical in CITY_ALIAS_MAP.items():
+            if alias in quote_lower or canonical.lower() in quote_lower:
+                return "not_met", profile.city
+        return "not_met", profile.city
 
     elif req_type == "grad_year":
         your_year = profile.grad_year

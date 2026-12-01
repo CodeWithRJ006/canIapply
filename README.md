@@ -175,6 +175,7 @@ make check
 
 Candidate privacy is a non-negotiable core architecture requirement:
 - **Client Memory Only**: The candidate's resume text lives exclusively in browser memory during the active session. It is never persisted in `localStorage`, `sessionStorage`, or cookies.
+- **Opaque Session Cookie Only**: The `sid` `httpOnly` cookie stores only an opaque UUID (`SameSite=Lax`) to associate saved jobs and preferences; it contains zero resume or personal data.
 - **No LLM Caching for Resumes**: Every LLM call containing resume text is executed with `cache=False`. Resume text never enters the `llm_cache` table.
 - **Cryptographic Digests Only**: The backend database never stores raw resume text, parsed candidate facts, or extracted candidate quotes. Only an immutable SHA-256 digest is stored in `sessions` and `fit_checks` for verification integrity.
 - **Provider Transparency**: The application transparently notifies users that resume text is transmitted to the configured LLM provider (Google Gemini) for analysis.

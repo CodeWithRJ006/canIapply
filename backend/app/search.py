@@ -2,10 +2,14 @@ import datetime
 from dataclasses import dataclass
 from typing import Any, Literal
 
+import structlog
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.embeddings import get_embedder
+
+logger = structlog.get_logger(__name__)
 
 SearchMode = Literal["keyword", "vector", "hybrid", "hybrid_filtered"]
 
@@ -41,8 +45,8 @@ def configure_hnsw_session(session: Session) -> None:
     try:
         session.execute(text("SET LOCAL hnsw.ef_search = 100"))
         session.execute(text("SET LOCAL hnsw.iterative_scan = strict_order"))
-    except Exception:
-        pass
+    except SQLAlchemyError as exc:
+        logger.warning("hnsw_session_config_failed", error=str(exc))
 
 
 def build_filter_clauses(

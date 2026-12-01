@@ -18,13 +18,27 @@ class TokenBucketRateLimiter:
     - refill_rate: tokens refilled per second
     """
 
-    def __init__(self, capacity: float = 10.0, refill_rate: float = 10.0 / 60.0) -> None:
+    def __init__(
+        self,
+        capacity: float = 10.0,
+        refill_rate: float = 10.0 / 60.0,
+        bucket_ttl_seconds: float = 300.0,
+    ) -> None:
         self.capacity = capacity
         self.refill_rate = refill_rate
+        self.bucket_ttl_seconds = bucket_ttl_seconds
         self.buckets: dict[str, TokenBucket] = {}
+
+    def _evict_stale(self, now: float) -> None:
+        stale_keys = [
+            k for k, b in self.buckets.items() if now - b.last_updated > self.bucket_ttl_seconds
+        ]
+        for k in stale_keys:
+            del self.buckets[k]
 
     def check_and_consume(self, key: str, tokens: float = 1.0) -> tuple[bool, int]:
         now = time.monotonic()
+        self._evict_stale(now)
         bucket = self.buckets.get(key)
         if bucket is None:
             bucket = TokenBucket(tokens=self.capacity, last_updated=now)
@@ -50,10 +64,14 @@ class TokenBucketRateLimiter:
 fit_rate_limiter = TokenBucketRateLimiter(capacity=10.0, refill_rate=10.0 / 60.0)
 
 
-def get_client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
+def get_client_ip(request: Request, trusted_proxy_hops: int = 0) -> str:
+    if trusted_proxy_hops > 0:
+        forwarded = request.headers.get("x-forwarded-for")
+        if forwarded:
+            parts = [p.strip() for p in forwarded.split(",") if p.strip()]
+            if parts:
+                idx = max(0, len(parts) - trusted_proxy_hops)
+                return parts[idx]
     if request.client and request.client.host:
         return request.client.host
     return "127.0.0.1"
