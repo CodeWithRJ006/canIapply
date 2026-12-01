@@ -1,3 +1,4 @@
+import os
 from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config, pool
@@ -16,8 +17,12 @@ target_metadata = Base.metadata
 
 
 def get_url() -> str:
+    if os.environ.get("DATABASE_URL"):
+        return os.environ["DATABASE_URL"]
     url = config.get_main_option("sqlalchemy.url")
-    return url if url else settings.DATABASE_URL
+    if url and not url.startswith("driver://"):
+        return url
+    return settings.DATABASE_URL
 
 
 def run_migrations_offline() -> None:
