@@ -167,6 +167,7 @@ describe('JobsPage Compare View', () => {
 
     // 1. City Select
     const citySelect = (await screen.findByTestId('compare-city-select')) as HTMLSelectElement;
+    await screen.findByRole('option', { name: /Pune/i });
     fireEvent.change(citySelect, { target: { value: 'Pune' } });
     await waitFor(() => {
       expect(currentSearch).toContain('city=Pune');

@@ -17,12 +17,10 @@ target_metadata = Base.metadata
 
 
 def get_url() -> str:
-    if os.environ.get("DATABASE_URL"):
-        return os.environ["DATABASE_URL"]
     url = config.get_main_option("sqlalchemy.url")
     if url and not url.startswith("driver://"):
         return url
-    return settings.DATABASE_URL
+    return os.environ.get("DATABASE_URL") or settings.DATABASE_URL
 
 
 def run_migrations_offline() -> None:
