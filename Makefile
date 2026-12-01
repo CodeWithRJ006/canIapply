@@ -29,9 +29,10 @@ test:
 	cd frontend && npm run test
 
 check:
-	cd backend && uv run ruff check app
-	cd backend && uv run ruff format --check app
+	cd backend && uv run ruff check app tests
+	cd backend && uv run ruff format --check app tests
 	cd backend && uv run mypy --strict app
+	cd backend && uv run mypy --explicit-package-bases tests
 	cd backend && uv run pytest
 	cd frontend && npm run lint
 	cd frontend && npx tsc --noEmit
@@ -53,5 +54,4 @@ e2e:
 	docker compose -f docker-compose.e2e.yml up -d --build
 	cd backend && uv run alembic upgrade head
 	cd backend && uv run python -m app.cli seed --fixture e2e
-	-cd frontend && npx playwright test
-	docker compose -f docker-compose.e2e.yml down
+	(cd frontend && npx playwright test); status=$$?; docker compose -f docker-compose.e2e.yml down; exit $$status

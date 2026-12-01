@@ -17,35 +17,49 @@ jobs:
         working-directory: backend
 
     steps:
+      - name: Check Required Secrets
+        id: check_secrets
+        run: |
+          if [ -n "$PROD_DATABASE_URL" ]; then
+            echo "has_db=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_db=false" >> "$GITHUB_OUTPUT"
+            echo "PROD_DATABASE_URL is not set; skipping pipeline."
+          fi
+
       - name: Checkout repository
+        if: steps.check_secrets.outputs.has_db == 'true'
         uses: actions/checkout@v4
 
       - name: Install uv
+        if: steps.check_secrets.outputs.has_db == 'true'
         uses: astral-sh/setup-uv@v3
         with:
           version: "latest"
           enable-cache: true
 
       - name: Set up Python
+        if: steps.check_secrets.outputs.has_db == 'true'
         run: uv python install 3.12
 
       - name: Install dependencies
+        if: steps.check_secrets.outputs.has_db == 'true'
         run: uv sync --no-dev
 
       - name: Run Database Migrations
-        if: env.PROD_DATABASE_URL != ''
+        if: steps.check_secrets.outputs.has_db == 'true'
         env:
           DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
         run: uv run alembic upgrade head
 
       - name: Ingest Greenhouse and Lever Jobs
-        if: env.PROD_DATABASE_URL != ''
+        if: steps.check_secrets.outputs.has_db == 'true'
         env:
           DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
         run: uv run python -m app.cli ingest
 
       - name: Extract Job Eligibility Facts (extract.v1)
-        if: env.PROD_DATABASE_URL != ''
+        if: steps.check_secrets.outputs.has_db == 'true'
         env:
           DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
           LLM_PROVIDER: gemini
@@ -56,13 +70,14 @@ jobs:
         run: uv run python -m app.cli extract
 
       - name: Generate Dense Vector Embeddings (BAAI/bge-small-en-v1.5)
-        if: env.PROD_DATABASE_URL != ''
+        if: steps.check_secrets.outputs.has_db == 'true'
         env:
           DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
           EMBEDDER: fastembed
         run: uv run python -m app.cli embed
 
       - name: Production API Health Check
+        if: steps.check_secrets.outputs.has_db == 'true'
         run: |
           PROD_URL="${{ secrets.PROD_API_URL || 'https://caniapply-api.onrender.com' }}"
           echo "Checking production health at ${PROD_URL}/api/health"
