@@ -85,6 +85,24 @@ def db_session(test_db_setup: str) -> Generator[Session, None, None]:
     engine.dispose()
 
 
+@pytest.fixture
+def client(db_session: Session) -> Generator[Any, None, None]:
+    from fastapi.testclient import TestClient
+
+    from app.db import get_db
+    from app.main import app
+
+    def _override_get_db() -> Generator[Session, None, None]:
+        yield db_session
+
+    app.dependency_overrides[get_db] = _override_get_db
+    try:
+        with TestClient(app) as test_client:
+            yield test_client
+    finally:
+        app.dependency_overrides.clear()
+
+
 # Factory functions
 def create_company(
     session: Session,

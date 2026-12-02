@@ -12,35 +12,39 @@ client = TestClient(app)
 def test_fit_rate_limiting_token_bucket() -> None:
     fit_rate_limiter.reset()
 
-    # Exhaust the 10 tokens with a dummy invalid request (e.g. empty json)
-    for i in range(10):
-        resp = client.post(
+    with patch(
+        "app.rate_limit.get_client_ip",
+        side_effect=lambda req: req.headers.get("X-Forwarded-For", "127.0.0.1"),
+    ):
+        # Exhaust the 10 tokens with a dummy invalid request (e.g. empty json)
+        for i in range(10):
+            resp = client.post(
+                "/api/fit",
+                json={"resume_text": "short"},
+                headers={"X-Forwarded-For": "198.51.100.1"},
+            )
+            # Should be 422 (validation failure), but allowed through rate limiter
+            assert resp.status_code == 422, f"Expected 422 on request {i}, got {resp.status_code}"
+
+        # 11th request must be rejected with 429
+        resp_rate_limited = client.post(
             "/api/fit",
             json={"resume_text": "short"},
             headers={"X-Forwarded-For": "198.51.100.1"},
         )
-        # Should be 422 (validation failure), but allowed through rate limiter
-        assert resp.status_code == 422, f"Expected 422 on request {i}, got {resp.status_code}"
+        assert resp_rate_limited.status_code == 429
+        assert "Retry-After" in resp_rate_limited.headers
+        data = resp_rate_limited.json()
+        assert data["error"]["code"] == "rate_limit_exceeded"
+        assert "Rate limit exceeded" in data["error"]["message"]
 
-    # 11th request must be rejected with 429
-    resp_rate_limited = client.post(
-        "/api/fit",
-        json={"resume_text": "short"},
-        headers={"X-Forwarded-For": "198.51.100.1"},
-    )
-    assert resp_rate_limited.status_code == 429
-    assert "Retry-After" in resp_rate_limited.headers
-    data = resp_rate_limited.json()
-    assert data["error"]["code"] == "rate_limit_exceeded"
-    assert "Rate limit exceeded" in data["error"]["message"]
-
-    # Different IP should succeed (not rate limited)
-    resp_other_ip = client.post(
-        "/api/fit",
-        json={"resume_text": "short"},
-        headers={"X-Forwarded-For": "198.51.100.2"},
-    )
-    assert resp_other_ip.status_code == 422
+        # Different IP should succeed (not rate limited)
+        resp_other_ip = client.post(
+            "/api/fit",
+            json={"resume_text": "short"},
+            headers={"X-Forwarded-For": "198.51.100.2"},
+        )
+        assert resp_other_ip.status_code == 422
 
     # Clean up
     fit_rate_limiter.reset()
