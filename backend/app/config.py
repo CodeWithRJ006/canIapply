@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     LLM_DAILY_CAP: int = Field(default=500)
     EMBEDDER: Literal["fastembed", "fake"] = Field(default="fake")
     CORS_ORIGINS: list[str] = Field(default=["http://localhost:5173", "http://127.0.0.1:5173"])
+    TRUSTED_PROXY_HOPS: int = Field(default=0)
     GIT_SHA: str = Field(default="dev")
 
 
