@@ -103,7 +103,7 @@ class GeminiClient(LLMClient):
             config = types.GenerateContentConfig(
                 temperature=0.0,
                 response_mime_type="application/json",
-                response_schema=s,
+                response_json_schema=s.model_json_schema(),
                 system_instruction=system,
             )
 

@@ -1,4 +1,4 @@
-.PHONY: up down logs migrate test check fmt gen-api ingest embed extract eval seed e2e
+.PHONY: up down logs migrate test check fmt gen-api ingest embed extract eval eval-report seed e2e
 
 up:
 	docker compose up -d
@@ -23,6 +23,9 @@ extract:
 
 eval:
 	cd backend && uv run python -m app.cli eval all
+
+eval-report:
+	cd backend && uv run python -m app.evals.report
 
 test:
 	cd backend && uv run pytest

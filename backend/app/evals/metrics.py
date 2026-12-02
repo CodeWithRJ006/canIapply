@@ -125,3 +125,21 @@ def percentile(
         return float(sorted_vals[lower_idx])
     weight = rank - lower_idx
     return float(sorted_vals[lower_idx] * (1.0 - weight) + sorted_vals[upper_idx] * weight)
+
+
+def wilson_ci(
+    successes: int,
+    total: int,
+    z: float = 1.96,
+) -> tuple[float, float]:
+    """Computes the Wilson score confidence interval (lower, upper) for a binomial proportion."""
+    if total <= 0:
+        return 0.0, 0.0
+    p_hat = max(0.0, min(1.0, successes / total))
+    z2 = z * z
+    denom = 1.0 + z2 / total
+    center = (p_hat + z2 / (2.0 * total)) / denom
+    half_width = (
+        z * math.sqrt((p_hat * (1.0 - p_hat)) / total + z2 / (4.0 * total * total))
+    ) / denom
+    return max(0.0, center - half_width), min(1.0, center + half_width)

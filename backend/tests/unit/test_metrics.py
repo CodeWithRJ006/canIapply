@@ -10,6 +10,7 @@ from app.evals.metrics import (
     percentile,
     recall_at_k,
     violation_at_k,
+    wilson_ci,
 )
 
 
@@ -122,3 +123,19 @@ def test_percentile() -> None:
     # Interpolation test (25th percentile between index 1 and 2)
     # rank = 0.25 * 4 = 1.0 -> index 1 -> 20.0
     assert percentile(values, 25) == 20.0
+
+
+def test_wilson_ci() -> None:
+    assert wilson_ci(0, 0) == (0.0, 0.0)
+
+    low0, high0 = wilson_ci(0, 10, z=1.96)
+    assert low0 == 0.0
+    assert pytest.approx(high0, abs=1e-4) == 0.2775
+
+    low5, high5 = wilson_ci(5, 10, z=1.96)
+    assert pytest.approx(low5, abs=1e-4) == 0.2366
+    assert pytest.approx(high5, abs=1e-4) == 0.7634
+
+    low10, high10 = wilson_ci(10, 10, z=1.96)
+    assert pytest.approx(low10, abs=1e-4) == 0.7225
+    assert high10 == 1.0

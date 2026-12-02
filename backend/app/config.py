@@ -15,7 +15,7 @@ class Settings(BaseSettings):
         default="postgresql+psycopg://postgres:postgres@localhost:5432/caniapply"
     )
     LLM_PROVIDER: Literal["gemini", "fake"] = Field(default="fake")
-    LLM_MODEL: str = Field(default="gemini-2.5-flash")
+    LLM_MODEL: str = Field(default="gemini-3.5-flash-lite")
     GEMINI_API_KEY: str | None = Field(default=None)
     LLM_RPM: int = Field(default=10)
     LLM_DAILY_CAP: int = Field(default=500)

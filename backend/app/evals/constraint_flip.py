@@ -1,3 +1,4 @@
+import datetime
 import json
 import random
 import re
@@ -9,6 +10,7 @@ from rich.table import Table
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.evals.metrics import wilson_ci
 from app.evals.prompts import FLIP_PROMPT_VERSION, RoleQueryOut, make_flip_role_prompt
 from app.evals.runner import record_eval_run
 from app.extract.pipeline import CITY_ALIAS_MAP, parse_location_raw
@@ -162,8 +164,11 @@ def run_location_labeller(db: Session, n: int = 50, interactive: bool = True) ->
                 "job_id": job.id,
                 "source": job.source,
                 "source_job_id": job.source_job_id,
+                "location_raw": job.location_raw,
                 "city": normalize_city_name(city),
                 "is_remote": is_remote,
+                "verified_by": "human_terminal" if interactive else "parser",
+                "verified_at": datetime.datetime.now(datetime.UTC).isoformat(),
             }
             f.write(json.dumps(row) + "\n")
             f.flush()
@@ -410,9 +415,24 @@ def run_constraint_flip_eval(
 
         summary_modes[mode_name] = {
             "violation_at_10_match": round(m["match_violations"] / m_ver, 4),
+            "violation_at_10_match_ci": [
+                round(x, 4) for x in wilson_ci(m["match_violations"], m["match_verified"])
+            ],
             "violation_at_10_flip": round(m["flip_violations"] / f_ver, 4),
+            "violation_at_10_flip_ci": [
+                round(x, 4) for x in wilson_ci(m["flip_violations"], m["flip_verified"])
+            ],
+            "n_match_verified": m["match_verified"],
+            "n_flip_verified": m["flip_verified"],
+            "n_queries": m["total_match_queries"],
             "source_job_in_top10_match_rate": round(m["source_in_top10_match"] / n_queries, 4),
+            "source_job_in_top10_match_rate_ci": [
+                round(x, 4) for x in wilson_ci(m["source_in_top10_match"], m["total_match_queries"])
+            ],
             "source_job_in_top10_flip_rate": round(m["source_in_top10_flip"] / n_queries, 4),
+            "source_job_in_top10_flip_rate_ci": [
+                round(x, 4) for x in wilson_ci(m["source_in_top10_flip"], m["total_match_queries"])
+            ],
             "recall_at_10_source_job": round(m["source_in_top10_match"] / n_queries, 4),
         }
 
