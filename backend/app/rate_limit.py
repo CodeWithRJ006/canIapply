@@ -4,6 +4,8 @@ from dataclasses import dataclass
 
 from fastapi import HTTPException, Request
 
+from app.config import settings
+
 
 @dataclass
 class TokenBucket:
@@ -78,7 +80,7 @@ def get_client_ip(request: Request, trusted_proxy_hops: int = 0) -> str:
 
 
 def rate_limit_fit(request: Request) -> None:
-    ip = get_client_ip(request)
+    ip = get_client_ip(request, trusted_proxy_hops=settings.TRUSTED_PROXY_HOPS)
     allowed, retry_after = fit_rate_limiter.check_and_consume(ip)
     if not allowed:
         raise HTTPException(

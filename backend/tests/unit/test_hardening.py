@@ -12,10 +12,7 @@ client = TestClient(app)
 def test_fit_rate_limiting_token_bucket() -> None:
     fit_rate_limiter.reset()
 
-    with patch(
-        "app.rate_limit.get_client_ip",
-        side_effect=lambda req: req.headers.get("X-Forwarded-For", "127.0.0.1"),
-    ):
+    with patch("app.rate_limit.settings.TRUSTED_PROXY_HOPS", 1):
         # Exhaust the 10 tokens with a dummy invalid request (e.g. empty json)
         for i in range(10):
             resp = client.post(
