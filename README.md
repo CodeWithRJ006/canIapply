@@ -11,9 +11,6 @@ Paste a job posting and a resume to get a structured eligibility verdict, verifi
 - **Live Application**: [https://caniapply.vercel.app](https://caniapply.vercel.app)
 - **Evaluation Dashboard**: [https://caniapply.vercel.app/evals](https://caniapply.vercel.app/evals)
 
-![CanIApply Walkthrough](docs/assets/demo.gif)
-*(60-second product walkthrough demonstrating candidate eligibility evaluation, quote evidence verification, and multi-mode search comparison.)*
-
 > **Note on Free-Tier Hosting**: The backend API is hosted on Render's free tier. If the instance has been idle for 15 minutes, the initial request may take up to 60 seconds to complete a cold-start boot. Subsequent requests respond in sub-second latency.
 
 ---
@@ -205,3 +202,15 @@ For deployment instructions, refer to [docs/DEPLOY.md](docs/DEPLOY.md).
    Build an automated parser to extract and normalize raw stipend and compensation strings across currencies and payment frequencies (hourly, monthly, annual) into queryable database fields.
 3. **Active-Learning Evaluation Expansion**:
    Implement a lightweight user review interface allowing verified domain reviewers to expand hand-labeled ground-truth datasets directly from ambiguous edge cases discovered in production.
+
+---
+
+## 10. Project Status, Limitations & License
+
+- **Works:** FastAPI backend with hybrid FTS + pgvector retrieval, deterministic rule-based fit engine, substring evidence verification, React/TypeScript frontend (59 Vitest tests), and offline unit/eval suite (`FakeLLM` + `FakeEmbedder`).
+- **Known Limitations:** Live LLM calls require a `GEMINI_API_KEY`; full integration tests require PostgreSQL 16 with `pgvector`; PDF/DOCX resume uploads are not yet parsed client-side.
+- **License:** [MIT](LICENSE)
+
+---
+
+*Built with AI coding assistance (Google Antigravity); design and verification by me.*
