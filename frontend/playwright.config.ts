@@ -20,7 +20,7 @@ export default defineConfig({
       command: 'cd ../backend && uv run uvicorn app.main:app --port 8000',
       url: 'http://localhost:8000/api/health',
       reuseExistingServer: true,
-      timeout: 30000,
+      timeout: 120000,
       env: {
         LLM_PROVIDER: 'fake',
         EMBEDDER: 'fake',
@@ -30,7 +30,7 @@ export default defineConfig({
       command: 'npm run dev',
       url: 'http://localhost:5173',
       reuseExistingServer: true,
-      timeout: 30000,
+      timeout: 120000,
     },
   ],
   projects: [
