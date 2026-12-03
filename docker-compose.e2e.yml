@@ -27,6 +27,8 @@ services:
       GIT_SHA: e2e
     ports:
       - "8000:8000"
+    volumes:
+      - ./evals:/evals:ro
     depends_on:
       db:
         condition: service_healthy
