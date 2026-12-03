@@ -57,4 +57,5 @@ e2e:
 	docker compose -f docker-compose.e2e.yml up -d --build
 	cd backend && uv run alembic upgrade head
 	cd backend && uv run python -m app.cli seed --fixture e2e
+	timeout 120 bash -c 'until curl -sf http://localhost:8000/api/health >/dev/null && curl -sf http://localhost:5173 >/dev/null; do sleep 2; done' || (docker compose -f docker-compose.e2e.yml logs --tail=40; docker compose -f docker-compose.e2e.yml down; exit 1)
 	(cd frontend && npx playwright test); status=$$?; docker compose -f docker-compose.e2e.yml down; exit $$status
