@@ -101,11 +101,14 @@ export async function apiClient<T>(
   });
 
   if (!response.ok) {
-    let errorData: unknown;
-    try {
-      errorData = await response.json();
-    } catch {
-      errorData = await response.text();
+    const rawText = await response.text();
+    let errorData: unknown = rawText;
+    if (rawText) {
+      try {
+        errorData = JSON.parse(rawText);
+      } catch {
+        errorData = rawText;
+      }
     }
     throw new ApiError(response.status, response.statusText, errorData);
   }
