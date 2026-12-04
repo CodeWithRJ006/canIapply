@@ -33,7 +33,7 @@ jobs:
 
       - name: Install uv
         if: steps.check_secrets.outputs.has_db == 'true'
-        uses: astral-sh/setup-uv@v3
+        uses: astral-sh/setup-uv@v7
         with:
           version: "latest"
           enable-cache: false
