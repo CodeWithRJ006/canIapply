@@ -64,6 +64,12 @@ class FakeLLM(LLMClient):
                     skills=[CandidateSkill(name="Python", resume_quote="Python")],
                 )
 
+            # Extract real facts present in the provided resume body
+            resume_body = prompt
+            m_body = re.search(r"<RESUME_DATA>(.*?)</RESUME_DATA>", prompt, re.S | re.I)
+            if m_body:
+                resume_body = m_body.group(1)
+
             # Extract real facts present in the provided resume prompt
             known_skills = [
                 "Python",
@@ -88,7 +94,7 @@ class FakeLLM(LLMClient):
             ]
             found_skills: list[CandidateSkill] = []
             for sk in known_skills:
-                m_sk = re.search(rf"(?<![\w\+\#]){re.escape(sk)}(?![\w\+\#])", prompt, re.I)
+                m_sk = re.search(rf"(?<![\w\+\#]){re.escape(sk)}(?![\w\+\#])", resume_body, re.I)
                 if m_sk:
                     found_skills.append(CandidateSkill(name=sk, resume_quote=m_sk.group(0)))
 
@@ -104,7 +110,7 @@ class FakeLLM(LLMClient):
                 "New York",
                 "London",
             ):
-                m_c = re.search(re.escape(c_name), prompt, re.I)
+                m_c = re.search(re.escape(c_name), resume_body, re.I)
                 if m_c:
                     city_fact = CandidateFactStr(
                         value="Bengaluru" if c_name.lower() == "bangalore" else c_name,
@@ -116,7 +122,7 @@ class FakeLLM(LLMClient):
             m_grad = re.search(
                 r"(?:graduated?|class of|batch|b\.?tech|b\.?e\.?|bachelor|master)"
                 r"[^\n]{0,40}?\b(20\d\d)\b",
-                prompt,
+                resume_body,
                 re.I,
             )
             if m_grad:
@@ -129,7 +135,7 @@ class FakeLLM(LLMClient):
             m_deg = re.search(
                 r"(Bachelor of [^\n,;]+|Master of [^\n,;]+|"
                 r"B\.?Tech[^\n,;]*|M\.?Tech[^\n,;]*|B\.?S\.? in [^\n,;]+)",
-                prompt,
+                resume_body,
                 re.I,
             )
             if m_deg:
@@ -148,11 +154,18 @@ class FakeLLM(LLMClient):
         elif prompt_version == "fit.reqs.v1":
             from app.fit.schema import PostingRequirementItem, PostingRequirementsOut
 
+            posting_body = prompt
+            m_pbody = re.search(r"<POSTING_DATA>(.*?)</POSTING_DATA>", prompt, re.S | re.I)
+            if m_pbody:
+                posting_body = m_pbody.group(1)
+
             reqs: list[PostingRequirementItem] = []
 
             # Location / Remote
-            if re.search(r"\bremote\b", prompt, re.I) and "location: remote" in prompt.lower():
-                m_rem = re.search(r"[^\n]*\bremote\b[^\n]*", prompt, re.I)
+            if re.search(r"\bremote\b", posting_body, re.I) and (
+                "location: remote" in posting_body.lower()
+            ):
+                m_rem = re.search(r"[^\n]*\bremote\b[^\n]*", posting_body, re.I)
                 reqs.append(
                     PostingRequirementItem(
                         type="remote",
@@ -171,7 +184,7 @@ class FakeLLM(LLMClient):
                     "New York",
                     "London",
                 ):
-                    m_c = re.search(rf"[^\n]*\b{re.escape(c_name)}\b[^\n]*", prompt, re.I)
+                    m_c = re.search(rf"[^\n]*\b{re.escape(c_name)}\b[^\n]*", posting_body, re.I)
                     if m_c:
                         reqs.append(
                             PostingRequirementItem(
@@ -186,7 +199,7 @@ class FakeLLM(LLMClient):
             # Degree
             m_deg = re.search(
                 r"[^\n]*(?:Bachelor|Master|B\.?Tech|Computer Science)[^\n]*",
-                prompt,
+                posting_body,
                 re.I,
             )
             if m_deg:
@@ -200,7 +213,9 @@ class FakeLLM(LLMClient):
                 )
 
             # Grad year if explicitly stated in posting
-            m_gy = re.search(r"[^\n]*\b(202[4-9])\s*(?:grad|batch|graduate)[^\n]*", prompt, re.I)
+            m_gy = re.search(
+                r"[^\n]*\b(202[4-9])\s*(?:grad|batch|graduate)[^\n]*", posting_body, re.I
+            )
             if m_gy:
                 reqs.append(
                     PostingRequirementItem(
@@ -223,7 +238,7 @@ class FakeLLM(LLMClient):
                 "Redis",
                 "AWS",
             ):
-                m_sk = re.search(rf"[^\n]*\b{re.escape(sk)}\b[^\n]*", prompt, re.I)
+                m_sk = re.search(rf"[^\n]*\b{re.escape(sk)}\b[^\n]*", posting_body, re.I)
                 if m_sk:
                     line = m_sk.group(0).strip()
                     imp: Literal["required", "preferred"] = (
