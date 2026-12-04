@@ -271,45 +271,145 @@ class FakeLLM(LLMClient):
         has_tool_message = any(m.role == "tool" for m in messages)
         user_msgs = [m.content for m in messages if m.role == "user"]
         last_user_msg = user_msgs[-1] if user_msgs else ""
-        if "only bengaluru" in last_user_msg.lower() or "preference" in last_user_msg.lower():
+        lower_msg = last_user_msg.lower()
+
+        # 1. Inspect active preferences
+        if ("what" in lower_msg or "show" in lower_msg or "list" in lower_msg) and (
+            "preference" in lower_msg or "filter" in lower_msg
+        ):
+            sys_msg = next((m.content for m in messages if m.role == "system"), "")
+            return ChatTurn(
+                text=(
+                    f"Here are your currently active session preferences from context: "
+                    f"{sys_msg.splitlines()[-1] if sys_msg else 'None set.'}"
+                ),
+                tool_calls=[],
+                usage=Usage(input_tokens=10, output_tokens=10),
+            )
+
+        # 2. Set preference (e.g. "only Bengaluru", "only Pune", "prefer remote")
+        if "only " in lower_msg or "set preference" in lower_msg or "prefer " in lower_msg:
             if has_tool_message:
                 return ChatTurn(
-                    text="Understood! Saved your preference: only Bengaluru jobs.",
+                    text=f"Understood! Saved your preference ({last_user_msg}).",
+                    tool_calls=[],
+                    usage=Usage(input_tokens=10, output_tokens=10),
+                )
+            pref_key = "city"
+            pref_val: Any = "Bengaluru"
+            for city_cand in (
+                "Bengaluru",
+                "Pune",
+                "Hyderabad",
+                "Delhi/NCR",
+                "San Francisco",
+                "New York",
+                "London",
+                "Stockholm",
+            ):
+                if city_cand.lower() in lower_msg:
+                    pref_val = city_cand
+                    break
+            if "remote" in lower_msg:
+                pref_key = "remote"
+                pref_val = True
+            return ChatTurn(
+                tool_calls=[
+                    ToolCall(
+                        id="call_pref",
+                        name="set_preference",
+                        arguments={"key": pref_key, "value": pref_val},
+                    )
+                ],
+                usage=Usage(input_tokens=10, output_tokens=10),
+            )
+
+        # 3. Check fit for a specific job (#id)
+        m_job_ref = re.search(r"#(\d+)|\bjob\s+(\d+)\b", lower_msg)
+        if ("fit" in lower_msg or "eligible" in lower_msg or "qualify" in lower_msg) and m_job_ref:
+            target_jid = int(m_job_ref.group(1) or m_job_ref.group(2))
+            if has_tool_message:
+                tool_msg = next((m.content for m in reversed(messages) if m.role == "tool"), "{}")
+                try:
+                    tdata = json.loads(tool_msg)
+                except Exception:
+                    tdata = {}
+                if "error" in tdata:
+                    return ChatTurn(
+                        text=f"Could not check fit for Job #{target_jid}: {tdata['error']}",
+                        tool_calls=[],
+                        usage=Usage(input_tokens=10, output_tokens=10),
+                    )
+                verdict = tdata.get("verdict", "unknown")
+                return ChatTurn(
+                    text=f"Fit check for Job #{target_jid}: verdict is **{verdict}**.",
                     tool_calls=[],
                     usage=Usage(input_tokens=10, output_tokens=10),
                 )
             return ChatTurn(
                 tool_calls=[
                     ToolCall(
-                        id="call_pref",
-                        name="set_preference",
-                        arguments={"key": "city", "value": "Bengaluru"},
+                        id="call_fit",
+                        name="check_fit",
+                        arguments={"job_id": target_jid},
                     )
                 ],
                 usage=Usage(input_tokens=10, output_tokens=10),
             )
 
+        # 4. General job search
         if has_tool_message:
-            first_jid = 1
-            tool_msg = next((m.content for m in messages if m.role == "tool"), "")
-            m_jid = re.search(r'"(?:job_)?id":\s*(\d+)', tool_msg)
-            if m_jid:
-                first_jid = int(m_jid.group(1))
+            tool_msg = next((m.content for m in reversed(messages) if m.role == "tool"), "{}")
+            try:
+                tdata = json.loads(tool_msg)
+                hits = tdata.get("hits", [])
+            except Exception:
+                hits = []
+            if not hits:
+                return ChatTurn(
+                    text=(
+                        "I searched the live index with your filters, "
+                        "but no matching open roles were found. Try broadening the city or query."
+                    ),
+                    tool_calls=[],
+                    usage=Usage(input_tokens=10, output_tokens=10),
+                )
+            lines = []
+            for h in hits[:3]:
+                jid = h.get("job_id") or h.get("id")
+                title = h.get("title", "Role")
+                company = h.get("company", "")
+                city = h.get("city") or ("Remote" if h.get("is_remote") else "Location unstated")
+                lines.append(f"- Job #{jid}: {title} at {company} ({city})")
             return ChatTurn(
-                text=(
-                    f"I found relevant roles in Bengaluru matching your criteria. "
-                    f"Job #{first_jid} is a strong match."
-                ),
+                text="Here are the top matching roles from the index:\n" + "\n".join(lines),
                 tool_calls=[],
                 usage=Usage(input_tokens=10, output_tokens=10),
             )
+
+        search_args: dict[str, Any] = {"query": last_user_msg or "engineer"}
+        for city_cand in (
+            "Bengaluru",
+            "Pune",
+            "Hyderabad",
+            "Delhi/NCR",
+            "San Francisco",
+            "New York",
+            "London",
+            "Stockholm",
+        ):
+            if city_cand.lower() in lower_msg:
+                search_args["city"] = city_cand
+                break
+        if "remote" in lower_msg:
+            search_args["remote"] = True
 
         return ChatTurn(
             tool_calls=[
                 ToolCall(
                     id="call_search",
                     name="search_jobs",
-                    arguments={"query": "backend", "city": "Bengaluru"},
+                    arguments=search_args,
                 )
             ],
             usage=Usage(input_tokens=10, output_tokens=10),

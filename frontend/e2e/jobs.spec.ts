@@ -11,6 +11,12 @@ test.describe('Jobs Page: Compare & Explorer Flows', () => {
 
     const violationBadges = page.getByTestId('column-violation-count');
     await expect(violationBadges).toHaveCount(4);
+
+    // Switch to Explorer and back to Compare
+    await page.getByTestId('view-toggle-explorer').click();
+    await expect(page.getByTestId('explorer-search-input')).toBeVisible();
+    await page.getByTestId('view-toggle-compare').click();
+    await expect(page.getByTestId('compare-column-keyword')).toBeVisible();
   });
 
   test('explorer: search, modes, city filter, sort asc/desc, pagination, panel, save/unsave, URL state', async ({ page }) => {

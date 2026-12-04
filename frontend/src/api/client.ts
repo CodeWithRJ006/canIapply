@@ -120,6 +120,41 @@ export async function fetchSamples(): Promise<SamplesResponse> {
   return apiClient<SamplesResponse>('/api/samples');
 }
 
+export interface ExtractResumeResponse {
+  text: string;
+  filename: string;
+  char_count: number;
+}
+
+export async function extractResumeFromFile(file: File): Promise<ExtractResumeResponse> {
+  const base =
+    typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
+      ? window.location.origin
+      : '';
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const response = await fetch(`${base}/api/fit/extract-resume`, {
+    method: 'POST',
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const rawText = await response.text();
+    let errorData: unknown = rawText;
+    if (rawText) {
+      try {
+        errorData = JSON.parse(rawText);
+      } catch {
+        errorData = rawText;
+      }
+    }
+    throw new ApiError(response.status, response.statusText, errorData);
+  }
+
+  return response.json() as Promise<ExtractResumeResponse>;
+}
+
 export async function submitFitCheck(payload: FitRequest): Promise<FitCheckResponse> {
   return apiClient<FitCheckResponse>('/api/fit', {
     method: 'POST',

@@ -84,6 +84,15 @@ export const IndexPage: React.FC = () => {
         </div>
       </div>
 
+      <div className="border border-rule rounded-[4px] bg-surface p-3 text-xs font-sans text-muted leading-relaxed">
+        <strong className="font-mono uppercase text-[11px] text-ink mr-1.5">
+          What this page monitors:
+        </strong>
+        Live health of the Greenhouse and Lever job ingestion pipeline — showing how many open
+        postings are indexed, how many have structured eligibility facts extracted, and how many
+        have 384-d vector embeddings ready for search.
+      </div>
+
       {error && (
         <ErrorBanner message={error} onRetry={() => void loadStatus()} />
       )}

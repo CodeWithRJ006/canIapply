@@ -533,6 +533,15 @@ export const EvalsPage: React.FC = () => {
       </section>
 
       {/* Error & Loading States */}
+      <div className="border border-rule rounded-[4px] bg-surface p-3 text-xs font-sans text-muted leading-relaxed">
+        <strong className="font-mono uppercase text-[11px] text-ink mr-1.5">
+          What this page proves:
+        </strong>
+        Automated benchmark suites verifying that SQL-filtered hybrid search eliminates wrong-city
+        recommendations (unlike pure vector search), that extracted job facts match independent
+        labels, and that every fit-check quote is verified in code.
+      </div>
+
       {error && (
         <ErrorBanner
           message={error.message}

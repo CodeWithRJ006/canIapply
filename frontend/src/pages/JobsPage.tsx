@@ -129,14 +129,16 @@ export const JobsPage: React.FC = () => {
 
   // Tab & View routing
   const tabParam = searchParams.get('tab');
-  const isExplorer =
-    tabParam === 'explorer' ||
-    searchParams.get('view') === 'explorer' ||
-    searchParams.has('mode') ||
-    searchParams.has('page') ||
-    searchParams.has('type') ||
-    searchParams.has('grad_year');
   const isSaved = tabParam === 'saved';
+  const isExplorer =
+    !isSaved &&
+    tabParam !== 'compare' &&
+    (tabParam === 'explorer' ||
+      searchParams.get('view') === 'explorer' ||
+      searchParams.has('mode') ||
+      searchParams.has('page') ||
+      searchParams.has('type') ||
+      searchParams.has('grad_year'));
   const activeTab: 'explorer' | 'compare' | 'saved' = isSaved
     ? 'saved'
     : isExplorer
@@ -382,6 +384,14 @@ export const JobsPage: React.FC = () => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       next.set('tab', newTab);
+      if (newTab === 'compare') {
+        next.delete('view');
+        next.delete('mode');
+        next.delete('page');
+        next.delete('type');
+        next.delete('grad_year');
+        next.delete('sort');
+      }
       return next;
     });
   };
@@ -819,10 +829,26 @@ export const JobsPage: React.FC = () => {
                 data-testid="mode-segmented-control"
               >
                 {[
-                  { key: 'hybrid_filtered', label: 'Hybrid + filters' },
-                  { key: 'hybrid', label: 'Hybrid' },
-                  { key: 'vector', label: 'Vector' },
-                  { key: 'keyword', label: 'PostgreSQL full-text' },
+                  {
+                    key: 'hybrid_filtered',
+                    label: 'Hybrid + filters',
+                    desc: 'Best match + strict SQL filters (Recommended)',
+                  },
+                  {
+                    key: 'hybrid',
+                    label: 'Hybrid',
+                    desc: 'Keyword + meaning, ignores location/year filters',
+                  },
+                  {
+                    key: 'vector',
+                    label: 'Vector',
+                    desc: 'Semantic meaning only, ignores filters',
+                  },
+                  {
+                    key: 'keyword',
+                    label: 'PostgreSQL full-text',
+                    desc: 'Exact keyword match only',
+                  },
                 ].map((m) => (
                   <button
                     key={m.key}
@@ -833,13 +859,16 @@ export const JobsPage: React.FC = () => {
                         m.key as 'keyword' | 'vector' | 'hybrid' | 'hybrid_filtered'
                       )
                     }
-                    className={`text-left text-xs font-mono px-2 py-1.5 rounded-[2px] transition-colors ${
+                    className={`text-left px-2 py-1.5 rounded-[2px] transition-colors ${
                       modeParam === m.key
                         ? 'bg-accent text-white dark:text-[#111214] font-medium'
                         : 'text-muted hover:text-ink hover:bg-surface'
                     }`}
                   >
-                    {m.label}
+                    <div className="text-xs font-mono">{m.label}</div>
+                    <div className="text-[10px] font-sans opacity-85 leading-tight mt-0.5">
+                      {m.desc}
+                    </div>
                   </button>
                 ))}
               </div>

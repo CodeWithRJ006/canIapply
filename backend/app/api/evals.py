@@ -34,7 +34,10 @@ class MethodologyOut(BaseModel):
 
 def get_methodology_path() -> Path:
     repo_root = Path(__file__).resolve().parent.parent.parent.parent
-    return repo_root / "evals" / "METHODOLOGY.md"
+    candidate = repo_root / "evals" / "METHODOLOGY.md"
+    if candidate.exists():
+        return candidate
+    return Path(__file__).resolve().parent.parent / "evals" / "METHODOLOGY.md"
 
 
 @router.get("/runs", response_model=list[EvalRunOut])

@@ -1,11 +1,14 @@
 import hashlib
+import io
 import time
 import uuid
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from docx import Document
+from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from pydantic import BaseModel, Field
+from pypdf import PdfReader
 from sqlalchemy.orm import Session as DbSession
 
 from app.config import settings
@@ -300,4 +303,48 @@ def get_samples() -> dict[str, str]:
     return {
         "posting": posting_text,
         "resume": resume_text,
+    }
+
+
+MAX_RESUME_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
+
+
+@router.post("/fit/extract-resume")
+async def extract_resume_file(file: UploadFile) -> dict[str, Any]:
+    """Extracts plain text from an uploaded PDF, DOCX, TXT, or MD resume in memory only."""
+    filename = file.filename or "resume"
+    ext = Path(filename).suffix.lower()
+    if ext not in {".pdf", ".docx", ".txt", ".md"}:
+        raise HTTPException(
+            status_code=422,
+            detail="Unsupported file type. Please upload a .pdf, .docx, .txt, or .md file.",
+        )
+
+    raw_bytes = await file.read()
+    if len(raw_bytes) > MAX_RESUME_UPLOAD_BYTES:
+        raise HTTPException(status_code=422, detail="File too large (max 5 MB).")
+
+    extracted = ""
+    if ext == ".pdf":
+        reader = PdfReader(io.BytesIO(raw_bytes))
+        extracted = "\n".join(page.extract_text() or "" for page in reader.pages)
+    elif ext == ".docx":
+        doc = Document(io.BytesIO(raw_bytes))
+        extracted = "\n".join(p.text for p in doc.paragraphs if p.text)
+    else:
+        extracted = raw_bytes.decode("utf-8", errors="replace")
+
+    cleaned = "\n".join(line.rstrip() for line in extracted.splitlines()).strip()
+    if len(cleaned) < 50:
+        raise HTTPException(
+            status_code=422,
+            detail="Could not extract enough text from file (minimum 50 characters).",
+        )
+    if len(cleaned) > 20000:
+        cleaned = cleaned[:20000]
+
+    return {
+        "text": cleaned,
+        "filename": filename,
+        "char_count": len(cleaned),
     }

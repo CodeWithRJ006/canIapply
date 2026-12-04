@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Button } from '../components/Button';
 import { TextArea } from '../components/TextArea';
 import { VerdictStamp } from '../components/VerdictStamp';
@@ -10,6 +10,7 @@ import { Skeleton } from '../components/Skeleton';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { NotStatedTag } from '../components/NotStatedTag';
 import {
+  extractResumeFromFile,
   fetchSamples,
   submitFitCheck,
   type FitCheckResponse,
@@ -27,6 +28,31 @@ export const HomePage: React.FC = () => {
   const [activeQuote, setActiveQuote] = useState<string | null>(null);
   const [isPostingSampleLoading, setIsPostingSampleLoading] = useState(false);
   const [isResumeSampleLoading, setIsResumeSampleLoading] = useState(false);
+  const [isResumeUploading, setIsResumeUploading] = useState(false);
+  const [uploadedFilename, setUploadedFilename] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleResumeFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsResumeUploading(true);
+    setError(null);
+    try {
+      const res = await extractResumeFromFile(file);
+      setResumeText(res.text);
+      setUploadedFilename(res.filename);
+    } catch (err) {
+      const apiErr = err as ApiError;
+      const detail =
+        (apiErr?.data as { detail?: string; error?: { message?: string } })?.detail ||
+        (apiErr?.data as { error?: { message?: string } })?.error?.message ||
+        'Failed to extract text from uploaded resume.';
+      setError({ message: detail, status: apiErr?.status });
+    } finally {
+      setIsResumeUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
 
   // Validation rules
   const postingValid = postingText.trim().length >= 200 && postingText.length <= 30000;
@@ -232,20 +258,46 @@ export const HomePage: React.FC = () => {
 
         {/* Pane 2: Resume */}
         <div className="flex flex-col gap-2 border border-rule rounded-[4px] p-4 bg-surface">
-          <div className="flex items-center justify-between pb-2 border-b border-rule">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-rule">
             <span className="font-mono text-xs uppercase tracking-wider font-semibold text-ink">
               2. Candidate Resume
+              {uploadedFilename && (
+                <span className="ml-2 text-[10px] font-normal text-ok">
+                  ({uploadedFilename})
+                </span>
+              )}
             </span>
-            <Button
-              type="button"
-              variant="tertiary"
-              size="sm"
-              loading={isResumeSampleLoading}
-              onClick={handleLoadSampleResume}
-              data-testid="load-sample-resume"
-            >
-              Load sample resume
-            </Button>
+            <div className="flex items-center gap-1.5">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".pdf,.docx,.txt,.md"
+                onChange={(e) => void handleResumeFileUpload(e)}
+                className="sr-only"
+                data-testid="resume-file-input"
+                aria-label="Upload resume file (PDF, Word, TXT, MD)"
+              />
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                loading={isResumeUploading}
+                onClick={() => fileInputRef.current?.click()}
+                data-testid="upload-resume-btn"
+              >
+                Upload PDF / Word
+              </Button>
+              <Button
+                type="button"
+                variant="tertiary"
+                size="sm"
+                loading={isResumeSampleLoading}
+                onClick={handleLoadSampleResume}
+                data-testid="load-sample-resume"
+              >
+                Load sample resume
+              </Button>
+            </div>
           </div>
           <TextArea
             label="Resume Text"
