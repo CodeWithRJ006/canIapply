@@ -24,6 +24,9 @@ def test_extract_resume_docx() -> None:
     client = TestClient(app)
     doc = Document()
     doc.add_paragraph("Bob Smith - Backend Developer in Pune. Python, Docker, Kubernetes, SQL.")
+    table = doc.add_table(rows=1, cols=2)
+    table.cell(0, 0).text = "Core Skills"
+    table.cell(0, 1).text = "FastAPI, PostgreSQL, Redis"
     buf = io.BytesIO()
     doc.save(buf)
     buf.seek(0)
@@ -40,6 +43,7 @@ def test_extract_resume_docx() -> None:
     )
     assert resp.status_code == 200
     assert "Bob Smith" in resp.json()["text"]
+    assert "FastAPI, PostgreSQL, Redis" in resp.json()["text"]
 
 
 def test_extract_resume_rejects_unsupported_extension() -> None:

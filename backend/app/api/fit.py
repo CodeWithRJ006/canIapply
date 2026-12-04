@@ -103,12 +103,12 @@ def run_fit_check(
             detail="Exactly one of posting_text or job_id must be provided.",
         )
 
-    # Resume length validation: 200..20000 chars
+    # Resume length validation: 200..50000 chars
     resume_len = len(req.resume_text)
-    if resume_len < 200 or resume_len > 20000:
+    if resume_len < 200 or resume_len > 50000:
         raise HTTPException(
             status_code=422,
-            detail=f"Resume length must be between 200 and 20000 characters (got {resume_len}).",
+            detail=f"Resume length must be between 200 and 50000 characters (got {resume_len}).",
         )
 
     # Determine posting text and job details
@@ -330,7 +330,13 @@ async def extract_resume_file(file: UploadFile) -> dict[str, Any]:
         extracted = "\n".join(page.extract_text() or "" for page in reader.pages)
     elif ext == ".docx":
         doc = Document(io.BytesIO(raw_bytes))
-        extracted = "\n".join(p.text for p in doc.paragraphs if p.text)
+        parts: list[str] = [p.text for p in doc.paragraphs if p.text.strip()]
+        for table in doc.tables:
+            for row in table.rows:
+                row_text = " | ".join(cell.text.strip() for cell in row.cells if cell.text.strip())
+                if row_text:
+                    parts.append(row_text)
+        extracted = "\n".join(parts)
     else:
         extracted = raw_bytes.decode("utf-8", errors="replace")
 
@@ -340,8 +346,8 @@ async def extract_resume_file(file: UploadFile) -> dict[str, Any]:
             status_code=422,
             detail="Could not extract enough text from file (minimum 50 characters).",
         )
-    if len(cleaned) > 20000:
-        cleaned = cleaned[:20000]
+    if len(cleaned) > 50000:
+        cleaned = cleaned[:50000]
 
     return {
         "text": cleaned,

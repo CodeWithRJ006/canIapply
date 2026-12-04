@@ -1,7 +1,7 @@
 import json
 import re
 from collections.abc import Callable
-from typing import Any, TypeVar
+from typing import Any, Literal, TypeVar
 
 from pydantic import BaseModel
 
@@ -64,71 +64,181 @@ class FakeLLM(LLMClient):
                     skills=[CandidateSkill(name="Python", resume_quote="Python")],
                 )
 
+            # Extract real facts present in the provided resume prompt
+            known_skills = [
+                "Python",
+                "TypeScript",
+                "JavaScript",
+                "React",
+                "FastAPI",
+                "PostgreSQL",
+                "Docker",
+                "Kubernetes",
+                "Redis",
+                "AWS",
+                "Go",
+                "Java",
+                "C++",
+                "SQL",
+                "Node.js",
+                "Next.js",
+                "Tailwind",
+                "Git",
+                "Linux",
+            ]
+            found_skills: list[CandidateSkill] = []
+            for sk in known_skills:
+                m_sk = re.search(rf"(?<![\w\+\#]){re.escape(sk)}(?![\w\+\#])", prompt, re.I)
+                if m_sk:
+                    found_skills.append(CandidateSkill(name=sk, resume_quote=m_sk.group(0)))
+
+            city_fact = CandidateFactStr(value=None, resume_quote=None)
+            for c_name in (
+                "Bengaluru",
+                "Bangalore",
+                "Pune",
+                "Hyderabad",
+                "Delhi/NCR",
+                "Mumbai",
+                "San Francisco",
+                "New York",
+                "London",
+            ):
+                m_c = re.search(re.escape(c_name), prompt, re.I)
+                if m_c:
+                    city_fact = CandidateFactStr(
+                        value="Bengaluru" if c_name.lower() == "bangalore" else c_name,
+                        resume_quote=m_c.group(0),
+                    )
+                    break
+
+            grad_fact = CandidateFactInt(value=None, resume_quote=None)
+            m_grad = re.search(
+                r"(?:graduated?|class of|batch|b\.?tech|b\.?e\.?|bachelor|master)"
+                r"[^\n]{0,40}?\b(20\d\d)\b",
+                prompt,
+                re.I,
+            )
+            if m_grad:
+                grad_fact = CandidateFactInt(
+                    value=int(m_grad.group(1)),
+                    resume_quote=m_grad.group(0).strip(),
+                )
+
+            deg_fact = CandidateFactStr(value=None, resume_quote=None)
+            m_deg = re.search(
+                r"(Bachelor of [^\n,;]+|Master of [^\n,;]+|"
+                r"B\.?Tech[^\n,;]*|M\.?Tech[^\n,;]*|B\.?S\.? in [^\n,;]+)",
+                prompt,
+                re.I,
+            )
+            if m_deg:
+                deg_fact = CandidateFactStr(
+                    value=m_deg.group(1).strip(),
+                    resume_quote=m_deg.group(1).strip(),
+                )
+
             return CandidateProfileOut(
-                grad_year=CandidateFactInt(value=2019, resume_quote="graduated 2019"),
-                degree=CandidateFactStr(
-                    value="Bachelor of Technology in Computer Science",
-                    resume_quote="Bachelor of Technology in Computer Science",
-                ),
-                city=CandidateFactStr(value="Bengaluru", resume_quote="Bengaluru"),
-                skills=[
-                    CandidateSkill(name="Python", resume_quote="Python"),
-                    CandidateSkill(name="PostgreSQL", resume_quote="PostgreSQL"),
-                    CandidateSkill(name="FastAPI", resume_quote="FastAPI"),
-                    CandidateSkill(name="Docker", resume_quote="Docker"),
-                    CandidateSkill(name="Redis", resume_quote="Redis"),
-                ],
+                grad_year=grad_fact,
+                degree=deg_fact,
+                city=city_fact,
+                skills=found_skills,
             )
 
         elif prompt_version == "fit.reqs.v1":
             from app.fit.schema import PostingRequirementItem, PostingRequirementsOut
 
-            return PostingRequirementsOut(
-                requirements=[
+            reqs: list[PostingRequirementItem] = []
+
+            # Location / Remote
+            if re.search(r"\bremote\b", prompt, re.I) and "location: remote" in prompt.lower():
+                m_rem = re.search(r"[^\n]*\bremote\b[^\n]*", prompt, re.I)
+                reqs.append(
                     PostingRequirementItem(
-                        type="location",
-                        value="Bengaluru",
+                        type="remote",
+                        value="true",
                         importance="required",
-                        posting_quote="Bengaluru, India",
-                    ),
+                        posting_quote=m_rem.group(0).strip() if m_rem else "Remote",
+                    )
+                )
+            else:
+                for c_name in (
+                    "Bengaluru",
+                    "Pune",
+                    "Hyderabad",
+                    "Delhi/NCR",
+                    "San Francisco",
+                    "New York",
+                    "London",
+                ):
+                    m_c = re.search(rf"[^\n]*\b{re.escape(c_name)}\b[^\n]*", prompt, re.I)
+                    if m_c:
+                        reqs.append(
+                            PostingRequirementItem(
+                                type="location",
+                                value=c_name,
+                                importance="required",
+                                posting_quote=m_c.group(0).strip(),
+                            )
+                        )
+                        break
+
+            # Degree
+            m_deg = re.search(
+                r"[^\n]*(?:Bachelor|Master|B\.?Tech|Computer Science)[^\n]*",
+                prompt,
+                re.I,
+            )
+            if m_deg:
+                reqs.append(
                     PostingRequirementItem(
                         type="degree",
                         value="Bachelor of Science or Technology in Computer Science",
                         importance="required",
-                        posting_quote=(
-                            "Bachelor of Science or Technology in Computer Science "
-                            "or related field required."
-                        ),
-                    ),
+                        posting_quote=m_deg.group(0).strip(),
+                    )
+                )
+
+            # Grad year if explicitly stated in posting
+            m_gy = re.search(r"[^\n]*\b(202[4-9])\s*(?:grad|batch|graduate)[^\n]*", prompt, re.I)
+            if m_gy:
+                reqs.append(
                     PostingRequirementItem(
-                        type="skill",
-                        value="Python",
+                        type="grad_year",
+                        value=m_gy.group(1),
                         importance="required",
-                        posting_quote=(
-                            "Strong proficiency in Python, PostgreSQL, and "
-                            "RESTful API architecture."
-                        ),
-                    ),
-                    PostingRequirementItem(
-                        type="skill",
-                        value="PostgreSQL",
-                        importance="required",
-                        posting_quote=(
-                            "Strong proficiency in Python, PostgreSQL, and "
-                            "RESTful API architecture."
-                        ),
-                    ),
-                    PostingRequirementItem(
-                        type="skill",
-                        value="Redis",
-                        importance="preferred",
-                        posting_quote=(
-                            "Preferred: Experience with Redis, Docker, and "
-                            "Kubernetes deployment workflows."
-                        ),
-                    ),
-                ]
-            )
+                        posting_quote=m_gy.group(0).strip(),
+                    )
+                )
+
+            # Skills
+            for sk in (
+                "Python",
+                "PostgreSQL",
+                "TypeScript",
+                "React",
+                "FastAPI",
+                "Docker",
+                "Kubernetes",
+                "Redis",
+                "AWS",
+            ):
+                m_sk = re.search(rf"[^\n]*\b{re.escape(sk)}\b[^\n]*", prompt, re.I)
+                if m_sk:
+                    line = m_sk.group(0).strip()
+                    imp: Literal["required", "preferred"] = (
+                        "preferred" if "preferred" in line.lower() else "required"
+                    )
+                    reqs.append(
+                        PostingRequirementItem(
+                            type="skill",
+                            value=sk,
+                            importance=imp,
+                            posting_quote=line,
+                        )
+                    )
+
+            return PostingRequirementsOut(requirements=reqs)
 
         elif prompt_version == "fit.summary.v1":
             return (

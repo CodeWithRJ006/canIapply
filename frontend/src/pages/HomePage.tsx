@@ -19,6 +19,66 @@ import {
 import { useResume } from '../context/ResumeContext';
 import type { ColumnDef } from '@tanstack/react-table';
 
+const DEMO_POSTINGS: Array<{ id: string; label: string; text: string }> = [
+  {
+    id: 'bengaluru-backend',
+    label: 'Demo: Senior Backend (Bengaluru)',
+    text: `Role: Senior Backend Engineer
+Company: TechFlow Systems
+Location: Bengaluru, India (Hybrid)
+Employment Type: Full-Time
+
+Requirements:
+- Bachelor of Science or Technology in Computer Science or related field required.
+- Minimum 4+ years of professional backend development experience.
+- Strong proficiency in Python, PostgreSQL, and RESTful API architecture.
+- Must be located in Bengaluru, India or willing to relocate.
+- Preferred: Experience with Redis, Docker, and Kubernetes deployment workflows.`,
+  },
+  {
+    id: 'pune-frontend',
+    label: 'Demo: Frontend Engineer (Pune)',
+    text: `Role: Senior Frontend Engineer
+Company: Apex Systems
+Location: Pune, India (On-site)
+Employment Type: Full-Time
+
+Requirements:
+- Must be based on-site in Pune, India.
+- Bachelor of Technology or Science in Computer Science required.
+- 3+ years of experience with TypeScript and React.
+- Preferred: Experience with Docker and CI/CD pipelines.`,
+  },
+  {
+    id: 'grad-2026',
+    label: 'Demo: New Grad 2026 (Bengaluru)',
+    text: `Role: Software Engineer - New Grad
+Company: CloudScale
+Location: Bengaluru, India
+Employment Type: Full-Time
+
+Requirements:
+- Must be a 2026 graduate (2026 grad batch).
+- Bachelor of Technology in Computer Science or related field required.
+- Strong foundation in Python and SQL.
+- Preferred: Familiarity with Docker and Linux.`,
+  },
+  {
+    id: 'remote-cloud',
+    label: 'Demo: Staff Cloud Architect (Remote)',
+    text: `Role: Staff Cloud Architect
+Company: DataCore
+Location: Remote
+Employment Type: Full-Time
+
+Requirements:
+- 100% Remote position open across India.
+- Bachelor of Technology or Science in Computer Science required.
+- Deep expertise with Python, Docker, Kubernetes, and AWS.
+- Preferred: Experience with PostgreSQL and Redis.`,
+  },
+];
+
 export const HomePage: React.FC = () => {
   const { postingText, setPostingText, resumeText, setResumeText } = useResume();
   const [isLoading, setIsLoading] = useState(false);
@@ -56,7 +116,7 @@ export const HomePage: React.FC = () => {
 
   // Validation rules
   const postingValid = postingText.trim().length >= 200 && postingText.length <= 30000;
-  const resumeValid = resumeText.trim().length >= 200 && resumeText.length <= 20000;
+  const resumeValid = resumeText.trim().length >= 200 && resumeText.length <= 50000;
   const canSubmit = postingValid && resumeValid && !isLoading;
 
   // Timer for pending state
@@ -230,20 +290,44 @@ export const HomePage: React.FC = () => {
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Pane 1: Job Posting */}
         <div className="flex flex-col gap-2 border border-rule rounded-[4px] p-4 bg-surface">
-          <div className="flex items-center justify-between pb-2 border-b border-rule">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-rule">
             <span className="font-mono text-xs uppercase tracking-wider font-semibold text-ink">
               1. Job Posting
             </span>
-            <Button
-              type="button"
-              variant="tertiary"
-              size="sm"
-              loading={isPostingSampleLoading}
-              onClick={handleLoadSamplePosting}
-              data-testid="load-sample-posting"
-            >
-              Load sample posting
-            </Button>
+            <div className="flex items-center gap-1.5">
+              <select
+                aria-label="Select a demo job posting"
+                data-testid="demo-posting-select"
+                defaultValue=""
+                onChange={(e) => {
+                  const chosen = DEMO_POSTINGS.find((d) => d.id === e.target.value);
+                  if (chosen) {
+                    setPostingText(chosen.text);
+                    setError(null);
+                  }
+                }}
+                className="px-2 py-1 text-xs font-mono border border-rule rounded-[3px] bg-bg text-ink focus:outline-none focus:ring-1 focus:ring-accent"
+              >
+                <option value="" disabled>
+                  Demo presets...
+                </option>
+                {DEMO_POSTINGS.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.label}
+                  </option>
+                ))}
+              </select>
+              <Button
+                type="button"
+                variant="tertiary"
+                size="sm"
+                loading={isPostingSampleLoading}
+                onClick={handleLoadSamplePosting}
+                data-testid="load-sample-posting"
+              >
+                Load sample posting
+              </Button>
+            </div>
           </div>
           <TextArea
             label="Job Posting Description"
@@ -305,7 +389,7 @@ export const HomePage: React.FC = () => {
             value={resumeText}
             onChange={(e) => setResumeText(e.target.value)}
             minChars={200}
-            maxChars={20000}
+            maxChars={50000}
             data-testid="resume-input"
           />
         </div>

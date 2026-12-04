@@ -544,13 +544,13 @@ def test_api_fit_422_validations(client: TestClient) -> None:
         == 422
     )
 
-    # Resume too long (> 20000 chars)
+    # Resume too long (> 50000 chars)
     assert (
         client.post(
             "/api/fit",
             json={
                 "posting_text": valid_posting,
-                "resume_text": "A" * 20001,
+                "resume_text": "A" * 50001,
             },
         ).status_code
         == 422
