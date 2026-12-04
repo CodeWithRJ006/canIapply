@@ -6,18 +6,24 @@ Paste a job posting and a resume to get a structured eligibility verdict, verifi
 
 ---
 
-## 1. Live Demo
+## 1. Run Locally (Full Walkthrough)
 
-- **Live Application**: [https://caniapply.vercel.app](https://caniapply.vercel.app)
-- **Evaluation Dashboard**: [https://caniapply.vercel.app/evals](https://caniapply.vercel.app/evals)
+Spin up PostgreSQL + pgvector, FastAPI backend, and React frontend in one command:
+```bash
+docker compose up -d --build
+```
+Then open:
+- **Application**: `http://localhost:5173`
+- **Evaluation Dashboard**: `http://localhost:5173/evals`
+- **API Health**: `http://localhost:8000/api/health`
 
-> **Note on Free-Tier Hosting**: The backend API is hosted on Render's free tier. If the instance has been idle for 15 minutes, the initial request may take up to 60 seconds to complete a cold-start boot. Subsequent requests respond in sub-second latency.
+To deploy your own cloud instance (Neon + Render + Vercel), see [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ---
 
 ## 2. The Finding
 
-> **In benchmark evaluations on live Greenhouse and Lever postings, semantic vector search produces a 83.3% to 97.2% constraint violation rate at rank 10 ($n = 6$ evaluated jobs across 869 live postings, $n_{\text{verified}} = 165$ independently verified ground-truth labels) by conflating tech stack relevance with geographic and eligibility bounds, whereas hybrid retrieval with SQL WHERE-clause filtering achieves a 0.0% violation rate ([see live benchmarks on `/evals`](https://caniapply.vercel.app/evals)).**
+> **In benchmark evaluations on live Greenhouse and Lever postings, semantic vector search produces an 83.3% to 97.2% constraint violation rate at rank 10 ($n = 6$ evaluated jobs across 869 live postings, $n_{\text{verified}} = 165$ verified hits) by conflating tech stack relevance with geographic and eligibility bounds, whereas hybrid retrieval with SQL WHERE-clause filtering achieves a 0.0% violation rate (see [evals/METHODOLOGY.md](evals/METHODOLOGY.md) and `/evals`).**
 
 Standard vector embedding search ranks documents by semantic similarity. When a candidate in Bengaluru searches for a "Python Backend Engineer" role, pure vector search frequently fills the top 10 results with high-relevance roles located in San Francisco, London, or New York because tech stack keywords dominate vector space. CanIApply proves that hard eligibility conditions (city, remote, graduation year, degree, and employment type) must be enforced deterministically in SQL, not delegated to probabilistic embeddings or prompt instructions.
 
