@@ -19,6 +19,7 @@ jobs:
     steps:
       - name: Check Required Secrets
         id: check_secrets
+        working-directory: .
         run: |
           if [ -n "$PROD_DATABASE_URL" ]; then
             echo "has_db=true" >> "$GITHUB_OUTPUT"
